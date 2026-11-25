@@ -53,6 +53,10 @@
                         </svg>
                         <span class="nav-label trn" data-en="Projects" data-it="Progetti">Projects</span>
                     </a>
+                    <!-- Project subpages — shown only while the Projects section is active -->
+                    <a href="#project-subsection-1" class="sidebar-subpage-item trn" data-en="Project One" data-it="Progetto Uno">Project One</a>
+                    <a href="#project-subsection-2" class="sidebar-subpage-item trn" data-en="Project Two" data-it="Progetto Due">Project Two</a>
+                    <a href="#project-subsection-3" class="sidebar-subpage-item trn" data-en="Project Three" data-it="Progetto Tre">Project Three</a>
                     <a href="#profile" class="sidebar-nav-item" data-tooltip-en="About Me" data-tooltip-it="Chi Sono">
                         <!-- Person icon -->
                         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -219,7 +223,8 @@
 
             <div class="section-panel" data-section="projects" id="projects">
                 <!-- Projects -->
-                <h1 class="projects-section-header trn" data-en="Projects" data-it="Progetti">Projects</h1>
+                <div class="projects-main">
+                    <h1 class="projects-section-header trn" data-en="Projects" data-it="Progetti">Projects</h1>
 
             <!-- ==================== Tweet 2: Project 1 ==================== -->
             <article class="tweet">
@@ -247,7 +252,7 @@
                         </p>
                     </div>
                     <!-- Attached Project Card -->
-                    <a href="project1.html" class="tweet-card">
+                    <a href="#project-subsection-1" class="tweet-card project-card-link" data-subsection="project1">
                         <div class="tweet-card-image">
                             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
@@ -315,7 +320,7 @@
                             been working on this smart home interface — accessible color contrast, clear info hierarchy, responsive interactions. really happy with how it turned out 🏠✨
                         </p>
                     </div>
-                    <a href="project2.html" class="tweet-card">
+                    <a href="P1_Nexus.html" class="tweet-card">
                         <div class="tweet-card-image">
                             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
@@ -382,7 +387,7 @@
                             latest project ✨ — tackled logistical friction in community swap networks. user surveys → hi-fi flows → usability testing. the whole pipeline.
                         </p>
                     </div>
-                    <a href="project3.html" class="tweet-card">
+                    <a href="#project-subsection-3" class="tweet-card project-card-link" data-subsection="project3">
                         <div class="tweet-card-image">
                             <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" stroke-width="2"/>
@@ -423,6 +428,137 @@
                     </div>
                 </div>
             </article>
+                </div>
+
+            <!-- ==================== Project Subsections ==================== -->
+            <div class="project-subsection" data-subsection="project1" id="project-subsection-1">
+                <div class="project-subsection-header">
+                    <button class="project-back-btn" onclick="hideProjectSubsections()" aria-label="Back to Projects">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    </button>
+                    <h2 class="project-subsection-title trn" data-en="Project One — Onboarding Redesign" data-it="Progetto Uno — Redesign Onboarding">Project One — Onboarding Redesign</h2>
+                </div>
+                <div class="project-detail">
+                    <div class="project-meta">
+                        <span class="project-tag trn" data-en="UX Research &amp; Prototyping" data-it="Ricerca UX &amp; Prototipazione">UX Research &amp; Prototyping</span>
+                        <span class="project-role trn" data-en="Role: UX Researcher · Product Designer" data-it="Ruolo: UX Researcher · Product Designer">Role: UX Researcher · Product Designer</span>
+                        <span class="project-duration trn" data-en="Duration: 4 weeks" data-it="Durata: 4 settimane">Duration: 4 weeks</span>
+                    </div>
+                    <div class="project-body">
+                        <p class="trn" data-en="A comprehensive study into user habits and friction points during service onboarding. We mapped the end-to-end onboarding journey, identified drop-off points, and redesigned the flow to reduce abandonment by 24%." data-it="Uno studio approfondito sulle abitudini degli utenti e sui punti di attrito durante l'attivazione del servizio. Abbiamo mappato l'intero percorso di onboarding, individuato i punti di abbandono e ridisegnato il flusso per ridurre l'abbandono del 24%.">
+                            A comprehensive study into user habits and friction points during service onboarding. We mapped the end-to-end onboarding journey, identified drop-off points, and redesigned the flow to reduce abandonment by 24%.
+                        </p>
+                        <div class="project-section">
+                            <h3 class="trn" data-en="Challenge" data-it="Sfida">Challenge</h3>
+                            <p class="trn" data-en="New users were dropping off at step 3 of the onboarding flow due to unclear instructions and too many required fields upfront." data-it="I nuovi utenti abbandonavano al passo 3 del flusso di onboarding a causa di istruzioni poco chiare e troppi campi obbligatori richiesti fin da subito.">
+                                New users were dropping off at step 3 of the onboarding flow due to unclear instructions and too many required fields upfront.
+                            </p>
+                        </div>
+                        <div class="project-section">
+                            <h3 class="trn" data-in="My Role" data-it="Il Mio Ruolo">My Role</h3>
+                            <ul class="trn-list">
+                                <li class="trn" data-en="User interviews &amp; empathy mapping" data-it="Interviste utenti &amp; empathy mapping">User interviews &amp; empathy mapping</li>
+                                <li class="trn" data-en="Low-fidelity wireframes &amp; prototypes" data-it="Wireframe e prototipi a bassa fedeltà">Low-fidelity wireframes &amp; prototypes</li>
+                                <li class="trn" data-en="Usability testing &amp; iteration" data-it="Test di usabilità e iterazione">Usability testing &amp; iteration</li>
+                                <li class="trn" data-en="Final hi-fi designs in Figma" data-it="Progetti finali ad alta fedeltà in Figma">Final hi-fi designs in Figma</li>
+                            </ul>
+                        </div>
+                        <div class="project-section">
+                            <h3 class="trn" data-en="Outcome" data-it="Risultato">Outcome</h3>
+                            <p class="trn" data-en="24% reduction in onboarding drop-off. Improved task completion rate from 68% to 92%. Positive feedback from beta testers on clarity and pacing." data-it="Riduzione del 24% dell'abbandono durante l'onboarding. Miglioramento del tasso di completamento attività dal 68% al 92%. Feedback positivi dai beta tester su chiarezza e tempistica.">
+                                24% reduction in onboarding drop-off. Improved task completion rate from 68% to 92%. Positive feedback from beta testers on clarity and pacing.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="#" class="project-case-study trn" data-en="View Full Case Study →" data-it="Visualizza Case Study Completo →">View Full Case Study →</a>
+                </div>
+            </div>
+
+            <div class="project-subsection" data-subsection="project2" id="project-subsection-2">
+                <div class="project-subsection-header">
+                    <button class="project-back-btn" onclick="hideProjectSubsections()" aria-label="Back to Projects">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    </button>
+                    <h2 class="project-subsection-title trn" data-en="Project Two — Smart Home Interface" data-it="Progetto Due — Interfaccia Smart Home">Project Two — Smart Home Interface</h2>
+                </div>
+                <div class="project-detail">
+                    <div class="project-meta">
+                        <span class="project-tag trn" data-en="Interaction Design" data-it="Interaction Design">Interaction Design</span>
+                        <span class="project-role trn" data-en="Role: UI Designer · Interaction Designer" data-it="Ruolo: UI Designer · Interaction Designer">Role: UI Designer · Interaction Designer</span>
+                        <span class="project-duration trn" data-en="Duration: 3 weeks" data-it="Durata: 3 settimane">Duration: 3 weeks</span>
+                    </div>
+                    <div class="project-body">
+                        <p class="trn" data-en="Designing a clean mobile interface for smart home appliance control with accessible interactions. Focused on color contrast, clear information hierarchy, and responsive touch targets." data-it="Progettazione di un'interfaccia mobile pulita per il controllo di elettrodomestici intelligenti con interazioni accessibili. Focus su contrasto colori, gerarchia delle informazioni chiara e target touch reattivi.">
+                            Designing a clean mobile interface for smart home appliance control with accessible interactions. Focused on color contrast, clear information hierarchy, and responsive touch targets.
+                        </p>
+                        <div class="project-section">
+                            <h3 class="trn" data-en="Challenge" data-it="Sfida">Challenge</h3>
+                            <p class="trn" data-en="Existing smart home apps had poor accessibility — low contrast text, small touch targets, and unclear status feedback for device states." data-it>
+                                Existing smart home apps had poor accessibility — low contrast text, small touch targets, and unclear status feedback for device states.
+                            </p>
+                        </div>
+                        <div class="project-section">
+                            <h3 class="trn" data-en="My Role" data-it="Il Mio Ruolo">My Role</h3>
+                            <ul class="trn-list">
+                                <li class="trn" data-en="Accessibility audit &amp; WCAG compliance" data-it="Audit di accessibilità &amp; conformità WCAG">Accessibility audit &amp; WCAG compliance</li>
+                                <li class="trn" data-en="UI system &amp; component library" data-it="Sistema UI &amp; libreria di componenti">UI system &amp; component library</li>
+                                <li class="trn" data-en="Micro-interactions &amp; motion design" data-it="Micro-interazioni &amp; motion design">Micro-interactions &amp; motion design</li>
+                                <li class="trn" data-en="Responsive layouts for mobile &amp; tablet" data-it="Layout responsive per mobile e tablet">Responsive layouts for mobile &amp; tablet</li>
+                            </ul>
+                        </div>
+                        <div class="project-section">
+                            <h3 class="trn" data-en="Outcome" data-it="Risultato">Outcome</h3>
+                            <p class="trn" data-en="WCAG AA compliant interface. 40% faster task completion vs. previous version. 95% user satisfaction in accessibility testing." data-it="Interfaccia conforme WCAG AA. Completamento attività 40% più veloce rispetto alla versione precedente. 95% di soddisfazione utente nei test di accessibilità.">
+                                WCAG AA compliant interface. 40% faster task completion vs. previous version. 95% user satisfaction in accessibility testing.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="#" class="project-case-study trn" data-en="View Full Case Study →" data-it="Visualizza Case Study Completo →">View Full Case Study →</a>
+                </div>
+            </div>
+
+            <div class="project-subsection" data-subsection="project3" id="project-subsection-3">
+                <div class="project-subsection-header">
+                    <button class="project-back-btn" onclick="hideProjectSubsections()" aria-label="Back to Projects">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                    </button>
+                    <h2 class="project-subsection-title trn" data-en="Project Three — Community Swap Network" data-it="Progetto Tre — Rete di Scambio Comunità">Project Three — Community Swap Network</h2>
+                </div>
+                <div class="project-detail">
+                    <div class="project-meta">
+                        <span class="project-tag trn" data-en="Mobile App Strategy" data-it="Strategia App Mobile">Mobile App Strategy</span>
+                        <span class="project-role trn" data-en="Role: Product Strategist · UX Designer" data-it="Ruolo: Product Strategist · UX Designer">Role: Product Strategist · UX Designer</span>
+                        <span class="project-duration trn" data-en="Duration: 6 weeks" data-it="Durata: 6 settimane">Duration: 6 weeks</span>
+                    </div>
+                    <div class="project-body">
+                        <p class="trn" data-en="Solving logistical friction for localized community swap networks with user-centered design. Streamlined item matching, pickup coordination, and trust-building between neighbors." data-it="Risoluzione dell'attrito logistico per le reti di scambio di comunità localizzate con design centrato sull'utente. Semplificazione del matching degli oggetti, coordinamento dei ritiri e creazione di fiducia tra vicini.">
+                            Solving logistical friction for localized community swap networks with user-centered design. Streamlined item matching, pickup coordination, and trust-building between neighbors.
+                        </p>
+                        <div class="project-section">
+                            <h3 class="trn" data-en="Challenge" data-it="Sfida">Challenge</h3>
+                            <p class="trn" data-en="Community swap networks struggled with no-shows, unclear item conditions, and difficulty coordinating pickup times and locations." data-it="Le reti di scambio comunitario faticavano con presentazioni mancate, condizioni degli oggetti poco chiare e difficoltà nel coordinare orari e luoghi di ritiro.">
+                                Community swap networks struggled with no-shows, unclear item conditions, and difficulty coordinating pickup times and locations.
+                            </p>
+                        </div>
+                        <div class="project-section">
+                            <h3 class="trn" data-en="My Role" data-it="Il Mio Ruolo">My Role</h3>
+                            <ul class="trn-list">
+                                <li class="trn" data-en="User surveys &amp; persona development" data-it="Sondaggi utenti &amp; sviluppo persona">User surveys &amp; persona development</li>
+                                <li class="trn" data-en="High-fidelity user flows" data-it="Flussi utente ad alta fedeltà">High-fidelity user flows</li>
+                                <li class="trn" data-en="Usability testing &amp; iteration" data-it="Test di usabilità e iterazione">Usability testing &amp; iteration</li>
+                                <li class="trn" data-en="Product roadmap &amp; feature prioritization" data-it="Roadmap di prodotto &amp; priorizzazione funzionalità">Product roadmap &amp; feature prioritization</li>
+                            </ul>
+                        </div>
+                        <div class="project-section">
+                            <h3 class="trn" data-en="Outcome" data-it="Risultato">Outcome</h3>
+                            <p class="trn" data-en="Reduced no-shows by 60% with confirmation reminders. Streamlined pickup scheduling cut coordination time in half. 500+ active users in pilot launch." data-it="Riduzione del 60% delle presentazioni mancate con promemoria di conferma. Pianificazione ritiri semplificata che ha dimezzato i tempi di coordinamento. 500+ utenti attivi al lancio pilota.">
+                                Reduced no-shows by 60% with confirmation reminders. Streamlined pickup scheduling cut coordination time in half. 500+ active users in pilot launch.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="#" class="project-case-study trn" data-en="View Full Case Study →" data-it="Visualizza Case Study Completo →">View Full Case Study →</a>
+                </div>
+            </div>
 
             </div>
 
@@ -657,5 +793,31 @@
 
     <!-- Scripts -->
     <script src="script.js"></script>
+
+    <!-- Mobile-only language & theme toggle buttons (bottom right, < 840px) -->
+    <div class="mobile-actions">
+        <button class="mobile-action-btn" id="mobile-lang-toggle" aria-label="Toggle language">
+            <svg class="mobile-lang-icon mobile-lang-icon-en" viewBox="0 0 60 30" width="20" height="10">
+                <clipPath id="mobile-s"><rect width="60" height="30"/></clipPath>
+                <g clip-path="url(#mobile-s)">
+                    <rect width="60" height="30" fill="#012169"/>
+                    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+                    <path d="M0,0 L60,30 M60,0 L0,30" stroke="#C8102E" stroke-width="2"/>
+                    <path d="M0,15 L60,15 M30,0 L30,30" stroke="#fff" stroke-width="10"/>
+                    <path d="M0,15 L60,15 M30,0 L30,30" stroke="#C8102E" stroke-width="6"/>
+                </g>
+            </svg>
+            <svg class="mobile-lang-icon mobile-lang-icon-it" viewBox="0 0 3 2" width="20" height="12">
+                <rect width="1" height="2" fill="#009246"/>
+                <rect x="1" width="1" height="2" fill="#F1F2F1"/>
+                <rect x="2" width="1" height="2" fill="#CE2B37"/>
+            </svg>
+        </button>
+        <button class="mobile-action-btn" id="mobile-theme-toggle" aria-label="Toggle theme">
+            <svg class="theme-icon theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2"/><path d="M12 1V3M12 21V23M4.22 4.22L5.64 5.64M18.36 18.36M19.78 4.22L18.36 5.64M5.64 18.36M1 12H3M21 12H23" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="theme-icon theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+    </div>
+
 </body>
 </html>

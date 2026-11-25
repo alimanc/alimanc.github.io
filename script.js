@@ -136,6 +136,25 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    // Mobile-only language toggle button (cycles EN <-> IT)
+    const mobileLangToggle = document.getElementById('mobile-lang-toggle');
+    if (mobileLangToggle) {
+        mobileLangToggle.addEventListener('click', () => {
+            const currentLang = document.documentElement.getAttribute('lang');
+            setLanguage(currentLang === 'en' ? 'it' : 'en');
+        });
+    }
+
+    // Mobile-only theme toggle button
+    const mobileThemeToggle = document.getElementById('mobile-theme-toggle');
+    if (mobileThemeToggle) {
+        mobileThemeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const newTheme = current === 'dark' ? 'light' : 'dark';
+            triggerThemeTransition(newTheme);
+        });
+    }
+
     // ==========================================================================
     // 2. Mobile Responsive Navigation Drawer
     // ==========================================================================
@@ -341,6 +360,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const sectionPanels = document.querySelectorAll('.section-panel');
     const navItems = document.querySelectorAll('.sidebar-nav-item');
+    const subpageItems = document.querySelectorAll('.sidebar-subpage-item');
+    const projectsNavItem = document.querySelector('.sidebar-nav-item[href="#projects"]');
 
     function showSection(sectionId) {
         sectionPanels.forEach(panel => {
@@ -358,11 +379,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
 navItems.forEach(item => {
             item.addEventListener('click', (e) => {
+                if (item.classList.contains('sidebar-subpage-item')) return;
                 e.preventDefault();
                 const sectionId = item.getAttribute('href').replace('#', '');
                 showSection(sectionId);
             });
         });
+
+    // ==========================================================================
+    // Project Subsections — detail views within the Projects section
+    // ==========================================================================
+    const projectCardLinks = document.querySelectorAll('.project-card-link, .sidebar-subpage-item');
+    const projectSubsections = document.querySelectorAll('.project-subsection');
+    const projectsMain = document.querySelector('.projects-main');
+
+    function hideProjectSubsections() {
+        projectSubsections.forEach(sub => sub.classList.remove('active'));
+        subpageItems.forEach(item => item.classList.remove('active'));
+        if (projectsMain) projectsMain.classList.remove('hidden');
+        window.scrollTo(0, 0);
+    }
+    window.hideProjectSubsections = hideProjectSubsections;
+
+    function showProjectSubsection(subsectionId) {
+        projectSubsections.forEach(sub => {
+            sub.classList.toggle('active', sub.getAttribute('id') === subsectionId);
+        });
+        subpageItems.forEach(item => {
+            const target = item.getAttribute('href').replace('#', '');
+            item.classList.toggle('active', target === subsectionId);
+        });
+        if (projectsMain) projectsMain.classList.add('hidden');
+        window.scrollTo(0, 0);
+    }
+
+    projectCardLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+            e.preventDefault();
+            const subsectionId = link.getAttribute('href').replace('#', '');
+            showProjectSubsection(subsectionId);
+        });
+    });
+
+    // Reset to tweets view when switching sections
+    const originalShowSection = showSection;
+    showSection = function(sectionId) {
+        hideProjectSubsections();
+        originalShowSection(sectionId);
+        if (projectsNavItem) {
+            const isProjects = sectionId === 'projects';
+            subpageItems.forEach(item => {
+                item.style.display = isProjects ? 'flex' : 'none';
+            });
+        }
+    };
 
         loadPlantPost();
     });

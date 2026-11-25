@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="aurora">
+  <title>Nexus Multiversal Crossroad — Self-Service Airport Kiosk UX Case Study</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&family=Orbitron:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Deep Space Palette (User Request + Aurora Dark Surface Architecture) */
+      --background: #0A2626;               /* Deep Space: Primary Base */
+      --surface-container-low: #0D3131;    /* Recessed band / table stripe */
+      --surface-container: #104040;        /* Deep Space 2: Surface L2 cards */
+      --surface-container-high: #175252;   /* Raised panels / hover state */
+      --surface-l3: #3C8080;               /* Deep Space 3: Active highlight border / accent */
+      --surface-l3-tint: rgba(60, 128, 128, 0.28);
+
+      /* Text */
+      --on-surface: #E3E3E3;               /* Neutron Star: off-white typography */
+      --on-surface-variant: #A8C9C9;       /* Muted sea-glass cyan-grey (>= 6:1 on L2) */
+
+      /* Borders */
+      --outline: #3C8080;                  /* Deep Space 3: strong border, never body text */
+      --outline-variant: #1C5454;          /* Subtle hairline divider */
+
+      /* Accents */
+      --primary: #5ECCCC;                  /* Portal Glow: primary neon cyan */
+      --on-primary: #061A1A;               /* High-contrast dark teal on Portal Glow */
+      --primary-container: rgba(94, 204, 204, 0.15); /* Portal Glow 2: Soft Accent */
+      --on-primary-container: #C4F2F2;
+      --secondary: #3C8080;
+      --tertiary: #7ED9A4;                 /* Harmonized sage for verified/on-time states */
+      --error: #F07878;
+      --on-error: #1C0707;
+
+      /* Semantic */
+      --positive: #7ED9A4;
+      --positive-tint: rgba(126, 217, 164, 0.14);
+      --warning: #CCA95E;                  /* Solar Flare: warning / status */
+      --warning-tint: rgba(204, 169, 94, 0.15);
+      --error-tint: rgba(240, 120, 120, 0.14);
+
+      /* Scrapped Moodboard tokens (used strictly inside the Section 3 comparison toggle) */
+      --scrap-bg: #F4F7F9;
+      --scrap-card: #FFFFFF;
+      --scrap-ink: #1C2733;
+      --scrap-accent: #C738FF;
+      --scrap-border: #D5DEE6;
+
+      /* Data series */
+      --data-1: #5ECCCC;
+      --data-2: #7ED9A4;
+      --data-3: #CCA95E;
+      --data-4: #F07878;
+      --data-context: #3C8080;
+
+      /* Fonts (Orbitron & Chakra Petch from case study + IBM Plex Mono for data labels) */
+      --font-headline: 'Orbitron', sans-serif;
+      --font-body: 'Chakra Petch', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Focus ring */
+      --focus: #5ECCCC;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.15rem, 1.4rem + 2.8vw, 3.6rem);
+      --headline-size: clamp(1.45rem, 1.1rem + 1.4vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Shape & Chamfer geometry */
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+      --chamfer-clip: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+      --chamfer-sm: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+
+      /* Style effects (Aurora tonal panels + HUD hairlines) */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --hairline-primary: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      --panel-gradient: linear-gradient(180deg, #134A4A 0%, #0E3838 100%);
+      --panel-gradient-deep: linear-gradient(180deg, #0D3131 0%, #0A2626 100%);
+      --heading-tracking: 0.02em;
+      --label-tracking: 0.08em;
+      --glow-soft: 0 0 18px rgba(94, 204, 204, 0.18);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page Grid Layout */
+    .page-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+    }
+    .page-shell * { min-width: 0; }
+
+    /* Top Reading Progress Bar (subtle accent line) */
+    .scroll-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--surface-container-low);
+      z-index: 40;
+      pointer-events: none;
+    }
+    .scroll-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width var(--dur-micro) linear;
+    }
+
+    /* Hero Header */
+    .hero {
+      border-bottom: var(--hairline-strong);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .hero-eyebrow {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      align-items: center;
+    }
+    .hero-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--display-size);
+      line-height: 1.15;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .hero-lede {
+      font-size: clamp(1.1rem, 1rem + 0.45vw, 1.3rem);
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* Chapter Jump Navigation Strip */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .chapter-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      text-decoration: none;
+      transition: background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+    .chapter-link:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+      border-color: var(--primary);
+    }
+    .chapter-link.is-active {
+      background: var(--primary-container);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    /* Section Architecture */
+    .case-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      scroll-margin-top: var(--space-lg);
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-sm);
+      border-left: 3px solid var(--primary);
+      padding-left: var(--space-md);
+    }
+    .section-index {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      line-height: 1.24;
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .section-intro {
+      color: var(--on-surface-variant);
+      max-width: 70ch;
+      margin: 0;
+    }
+
+    /* Tonal Panels & Chamfered HUD Containers */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-recessed {
+      background: var(--panel-gradient-deep);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-hud {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: inset 0 1px 0 rgba(94, 204, 204, 0.14);
+    }
+    .panel-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm) 0;
+    }
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Metric Strip */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .metric-val {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.85rem);
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .metric-sub {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .grid-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Structured Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.96rem;
+    }
+    thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--hairline-strong);
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      color: var(--on-surface);
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr:hover td {
+      background: rgba(94, 204, 204, 0.06);
+    }
+    .td-strong {
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .td-muted {
+      color: var(--on-surface-variant);
+    }
+    .td-mono {
+      font-family: var(--font-label);
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary);
+    }
+
+    /* Status & Category Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+      border: 1px solid var(--outline);
+      background: var(--surface-l3-tint);
+      color: var(--on-surface);
+    }
+    .badge-cyan {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .badge-amber {
+      background: var(--warning-tint);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+    .badge-sage {
+      background: var(--positive-tint);
+      border-color: var(--positive);
+      color: var(--positive);
+    }
+
+    /* Interactive Buttons & Segmented Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      transition: background-color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    .btn.is-active {
+      background: var(--primary-container);
+      color: var(--primary);
+      border-color: var(--primary);
+      box-shadow: var(--glow-soft);
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Visual Image Placeholders (Architectural Schematic Frames) */
+    .figure-placeholder {
+      background: var(--background);
+      border: 1px dashed var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      position: relative;
+    }
+    .figure-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .figure-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .figure-canvas {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      overflow: hidden;
+    }
+    .figure-canvas svg {
+      width: 100%;
+      height: auto;
+      max-height: 310px;
+      display: block;
+    }
+    .figure-caption {
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    /* Swatch Explorer */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .swatch-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      text-align: left;
+      cursor: pointer;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      min-height: 44px;
+      transition: border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .swatch-card:hover {
+      border-color: var(--primary);
+      background: var(--surface-container-high);
+    }
+    .swatch-card.is-active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary), var(--glow-soft);
+    }
+    .swatch-chip {
+      height: 48px;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      width: 100%;
+    }
+    .swatch-deep-space { background-color: var(--background); }
+    .swatch-deep-space-2 { background-color: var(--surface-container); }
+    .swatch-deep-space-3 { background-color: var(--surface-l3); }
+    .swatch-portal-glow { background-color: var(--primary); }
+    .swatch-portal-glow-2 { background-color: var(--primary-container); }
+    .swatch-neutron-star { background-color: var(--on-surface); }
+    .swatch-solar-flare { background-color: var(--warning); }
+
+    /* Moodboard vs Final Typography Simulator */
+    .type-stage {
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border: var(--hairline-strong);
+      transition: background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out),
+                  border-color var(--dur-short) var(--ease-out);
+    }
+    .type-stage.is-final {
+      background: var(--background);
+      color: var(--on-surface);
+      border-color: var(--primary);
+    }
+    .type-stage.is-scrapped {
+      background: var(--scrap-bg);
+      color: var(--scrap-ink);
+      border-color: var(--scrap-border);
+    }
+    .type-stage.is-scrapped .stage-muted {
+      color: var(--scrap-ink);
+      opacity: 0.72;
+    }
+    .type-stage.is-final .stage-muted {
+      color: var(--on-surface-variant);
+    }
+
+    /* Persona Card: Nabû-Iddin */
+    .persona-shell {
+      background: var(--panel-gradient);
+      border: var(--hairline-primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+      container-type: inline-size;
+    }
+    .persona-top {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: center;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-lg);
+    }
+    .persona-avatar {
+      width: 96px;
+      height: 96px;
+      background: var(--background);
+      border: var(--hairline-strong);
+      clip-path: var(--chamfer-clip);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+    }
+    .meter-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .meter-row {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+    .meter-track {
+      height: 8px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: var(--rounded-full);
+    }
+    .meter-fill.is-amber { background: var(--warning); }
+    .meter-fill.is-sage { background: var(--positive); }
+
+    /* Interactive 5-Step Kiosk Simulator */
+    .kiosk-frame {
+      background: var(--background);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-lg);
+      box-shadow: var(--glow-soft);
+    }
+    .kiosk-stepper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .step-btn {
+      display: grid;
+      gap: 2px;
+      text-align: left;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface-variant);
+      cursor: pointer;
+      font-family: var(--font-body);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out),
+                  color var(--dur-short) var(--ease-out);
+    }
+    .step-btn:hover {
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border-color: var(--primary);
+    }
+    .step-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      color: var(--on-surface);
+    }
+    .kiosk-screen {
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      min-height: 290px;
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+    }
+    .kiosk-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .hub-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .hub-tile {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 84px;
+      display: grid;
+      gap: var(--space-xs);
+      align-content: center;
+      color: var(--on-surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-body);
+      transition: border-color var(--dur-short) var(--ease-out),
+                  background-color var(--dur-short) var(--ease-out);
+    }
+    .hub-tile:hover, .hub-tile.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    /* Atomic Specimens */
+    .specimen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .specimen-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .chamfer-box {
+      background: var(--background);
+      border: var(--hairline-primary);
+      padding: var(--space-md);
+      clip-path: var(--chamfer-clip);
+    }
+    .hex-badge {
+      width: 60px;
+      height: 52px;
+      background: var(--primary-container);
+      border: 1px solid var(--primary);
+      clip-path: polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-weight: 600;
+    }
+
+    /* Inputs & Checkboxes (Always-visible labels) */
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .kiosk-input {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+    }
+    .check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      color: var(--on-surface);
+    }
+    .check-pill input {
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Usability Wireframe vs High-Fi Comparison Box */
+    .wireframe-stage {
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .occlusion-box {
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hardware-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      border: var(--hairline-strong);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+
+    /* Footer */
+    .case-footer {
+      border-top: var(--hairline-strong);
+      padding-top: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+    }
+
+    /* Reveal animation */
+    .reveal {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity var(--dur-long) var(--ease-out),
+                  transform var(--dur-long) var(--ease-out);
+    }
+
+    /* Container & Media Responsive Adjustments */
+    @container (max-width: 480px) {
+      .persona-top {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 820px) {
+      .grid-asymmetric {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .panel, .panel-recessed, .panel-hud, .kiosk-frame {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-track" aria-hidden="true">
+    <div class="scroll-fill" id="scroll-progress"></div>
+  </div>
+
+  <main class="page-shell">
+    <!-- HERO / SECTION 1 -->
+    <header class="hero" id="overview">
+      <div class="hero-eyebrow">
+        <span>UX Case Study</span>
+        <span>Cognitive Ergonomics &amp; Web Interface Design</span>
+        <span>Self-Service Terminal</span>
+      </div>
+      <h1 class="hero-title">Nexus Multiversal Crossroad</h1>
+      <p class="hero-lede">
+        Human-centered interface architecture for a stand-alone interdimensional airport kiosk totem. Designed to minimize procedural stress, overhead terminal glare, and sensory overload through low-glare dark surfaces, standing-distance typography, and strict linear wayfinding.
+      </p>
+
+      <div class="metric-grid" aria-label="Core engineering parameters">
+        <div class="metric-tile">
+          <span class="data-label">Viewing Distance</span>
+          <span class="metric-val">50–70 cm</span>
+          <span class="metric-sub">Standing scan legibility target</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">Navigation Flow</span>
+          <span class="metric-val">5 Steps</span>
+          <span class="metric-sub">Linear progression from Stand-By to Pass</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">Primary Base</span>
+          <span class="metric-val">#0A2626</span>
+          <span class="metric-sub">Deep Space anti-glare dark ground</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">Design Team</span>
+          <span class="metric-val">6 Designers</span>
+          <span class="metric-sub">Atomic Figma system &amp; UX report</span>
+        </div>
+      </div>
+
+      <nav class="chapter-nav" aria-label="Case study sections">
+        <a class="chapter-link is-active" href="#overview">01 Overview</a>
+        <a class="chapter-link" href="#ergonomics">02 Ergonomics</a>
+        <a class="chapter-link" href="#visual-system">03 Visual Rationale</a>
+        <a class="chapter-link" href="#research">04 Research &amp; Persona</a>
+        <a class="chapter-link" href="#architecture">05 Info Architecture</a>
+        <a class="chapter-link" href="#design-system">06 Atomic System</a>
+        <a class="chapter-link" href="#iterations">07 Usability Iterations</a>
+        <a class="chapter-link" href="#takeaways">08 Takeaways</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 1 DETAILS & HERO MOCKUP PLACEHOLDER -->
+    <section class="case-section reveal" aria-labelledby="sec1-title">
+      <div class="section-header">
+        <span class="section-index">01 / Project Context &amp; Scope</span>
+        <h2 class="section-title" id="sec1-title">Grounded in physical totem hardware and the No Man's Sky universe</h2>
+        <p class="section-intro">
+          Challenged to conceptualize and prototype a touchscreen terminal for an interdimensional transit hub, the student team focused on standing ergonomics, Fitts's Law hit targets, and neurodivergent traveler comfort rather than purely decorative sci-fi tropes.
+        </p>
+      </div>
+
+      <div class="grid-asymmetric">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Project Attribute</th>
+                <th>Details &amp; Specifications</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-strong">Academic Context</td>
+                <td>University Course Project (Cognitive Ergonomics &amp; Web UI Design)</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Student Design Team</td>
+                <td>6 UX Design students</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Project Deliverables</td>
+                <td>High-Fidelity Figma Prototype, Atomic Design System Specification, UX Research &amp; Wireframe Report</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Target Hardware</td>
+                <td>Physical Self-Service Touchscreen Kiosk Totem (Stand-alone public terminal)</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Implementation Scope</td>
+                <td>Responsive Front-End Mockup (Focused on interaction design, no backend integration)</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Core Value Prop</td>
+                <td>Streamlined interdimensional booking, real-time departure updates, and multi-currency/multilingual check-in</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure-placeholder" style="margin:0;">
+          <div class="figure-header">
+            <span class="figure-tag"><i data-lucide="image" aria-hidden="true"></i> Image Placeholder — Fig. 01</span>
+            <span class="badge badge-cyan">Totem Environment</span>
+          </div>
+          <div class="figure-canvas">
+            <svg viewBox="0 0 380 240" role="img" aria-label="Hero Mockup schematic showing the Nexus kiosk totem in an airport concourse">
+              <rect x="0" y="0" width="380" height="240" fill="var(--background)" rx="6"/>
+              <line x1="20" y1="208" x2="360" y2="208" stroke="var(--outline)" stroke-width="1.5"/>
+              <rect x="38" y="34" width="66" height="174" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <rect x="276" y="48" width="66" height="160" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <!-- Totem Chassis -->
+              <rect x="140" y="20" width="100" height="188" rx="6" fill="var(--surface-container-low)" stroke="var(--outline)" stroke-width="2"/>
+              <!-- Top Optical Scanner -->
+              <rect x="168" y="28" width="44" height="10" rx="2" fill="var(--primary)"/>
+              <text x="190" y="15" text-anchor="middle" fill="var(--on-surface-variant)" font-size="9" font-family="IBM Plex Mono, monospace">OPTICAL SCANNER</text>
+              <!-- Active Touchscreen -->
+              <rect x="150" y="46" width="80" height="114" rx="3" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+              <polygon points="190,66 212,79 212,105 190,118 168,105 168,79" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="190" y="95" text-anchor="middle" fill="var(--on-surface)" font-size="8" font-family="Orbitron, sans-serif">NEXUS</text>
+              <rect x="160" y="132" width="60" height="14" rx="2" fill="var(--surface-container)" stroke="var(--outline)"/>
+              <text x="190" y="142" text-anchor="middle" fill="var(--primary)" font-size="7" font-family="IBM Plex Mono, monospace">TOUCH TO START</text>
+              <!-- Boarding Pass Slot -->
+              <rect x="165" y="172" width="50" height="8" rx="2" fill="var(--surface-container-high)" stroke="var(--outline)"/>
+              <text x="190" y="194" text-anchor="middle" fill="var(--on-surface-variant)" font-size="8" font-family="IBM Plex Mono, monospace">PASS DISPENSER</text>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">
+            Hero Mockup displaying the Nexus Multiversal Crossroad Kiosk interface in a simulated airport terminal totem environment.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 2: BRIEF ANALYSIS & ENVIRONMENTAL ERGONOMICS -->
+    <section class="case-section reveal" id="ergonomics" aria-labelledby="sec2-title">
+      <div class="section-header">
+        <span class="section-index">02 / Brief Analysis &amp; Environmental Ergonomics</span>
+        <h2 class="section-title" id="sec2-title">Physical terminal constraints dictated a low-glare, linear interface</h2>
+        <p class="section-intro">
+          Unlike desktop or mobile web apps, airport totems serve standing travelers juggling luggage under harsh overhead lighting and tight departure windows. Every physical environmental stressor was mapped directly to an interface safeguard.
+        </p>
+      </div>
+
+      <div class="grid-asymmetric">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Environmental Kiosk Constraint</th>
+                <th>Human-Centered UX System Solution</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-strong">Variable Overhead Lighting &amp; Terminal Glare</td>
+                <td>Adopted a deep dark-mode color palette (<em>Deep Space</em>) to eliminate high-contrast glass reflections and eye strain.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Standing Viewing Distance (50–70 cm)</td>
+                <td>Engineered a wide typographic hierarchy (<em>Orbitron</em> &amp; <em>Chakra Petch</em>) optimized for rapid scanning at a distance.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">High-Stress &amp; Noise-Heavy Public Setting</td>
+                <td>Implemented a strict linear 5-step navigation journey to reduce cognitive load and procedural hesitation.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Diverse Multiversal Traveler Demographics</td>
+                <td>Paired visual iconography directly with text labels across all steps to overcome language and cognitive barriers.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <figure class="figure-placeholder" style="margin:0;">
+          <div class="figure-header">
+            <span class="figure-tag"><i data-lucide="scan-eye" aria-hidden="true"></i> Image Placeholder — Fig. 02</span>
+            <span class="badge badge-sage">50–70 cm Ergonomics</span>
+          </div>
+          <div class="figure-canvas">
+            <svg viewBox="0 0 380 240" role="img" aria-label="Ergonomic Kiosk Interaction Diagram showing standing distance, reach zones, and overhead glare mitigation">
+              <rect x="0" y="0" width="380" height="240" fill="var(--background)" rx="6"/>
+              <!-- Overhead Light Rays -->
+              <circle cx="145" cy="18" r="10" fill="var(--warning)" opacity="0.25"/>
+              <line x1="145" y1="28" x2="262" y2="82" stroke="var(--warning)" stroke-dasharray="4 3" stroke-width="1.2"/>
+              <text x="82" y="22" fill="var(--warning)" font-size="9" font-family="IBM Plex Mono, monospace">OVERHEAD GLARE</text>
+              <!-- Standing Traveler Silhouette -->
+              <circle cx="88" cy="70" r="15" fill="none" stroke="var(--on-surface)" stroke-width="1.8"/>
+              <path d="M70,94 Q88,88 106,94 L106,156 L96,210 M80,156 L80,210" fill="none" stroke="var(--on-surface)" stroke-width="1.8"/>
+              <!-- Viewing Cone 50-70 cm -->
+              <line x1="103" y1="72" x2="262" y2="72" stroke="var(--primary)" stroke-width="1.5"/>
+              <line x1="103" y1="72" x2="262" y2="128" stroke="var(--primary)" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <rect x="148" y="54" width="76" height="16" rx="3" fill="var(--surface-container)" stroke="var(--primary)"/>
+              <text x="186" y="65" text-anchor="middle" fill="var(--primary)" font-size="9" font-family="IBM Plex Mono, monospace">50–70 cm</text>
+              <!-- Arm Reach Zone -->
+              <path d="M104,104 L256,112" stroke="var(--positive)" stroke-width="1.8"/>
+              <rect x="262" y="42" width="62" height="168" rx="4" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1.8"/>
+              <rect x="266" y="64" width="10" height="72" rx="2" fill="var(--primary)" opacity="0.35" stroke="var(--primary)"/>
+              <text x="293" y="168" text-anchor="middle" fill="var(--on-surface-variant)" font-size="8" font-family="IBM Plex Mono, monospace">TOTEM</text>
+              <text x="184" y="128" text-anchor="middle" fill="var(--positive)" font-size="9" font-family="IBM Plex Mono, monospace">ERGONOMIC TOUCH ZONE</text>
+              <line x1="25" y1="212" x2="355" y2="212" stroke="var(--outline)" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">
+            Ergonomic Kiosk Interaction Diagram illustrating standing viewing distances (50–70 cm), touch-zone reachability, and overhead lighting glare factors.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 3: CONCEPT EXPLORATION & VISUAL RATIONALE -->
+    <section class="case-section reveal" id="visual-system" aria-labelledby="sec3-title">
+      <div class="section-header">
+        <span class="section-index">03 / Concept Exploration &amp; Visual Rationale</span>
+        <h2 class="section-title" id="sec3-title">Shifting from bright sci-fi neon to the Deep Space dark-mode system</h2>
+        <p class="section-intro">
+          Early moodboards explored bright canvases and vibrant neon gradients, but kiosk lighting tests revealed severe reflections and eye fatigue. Benchmarking five sci-fi web interfaces guided a disciplined pivot to dark-teal HUD framing, muted off-white type, and wide geometric lettering.
+        </p>
+      </div>
+
+      <!-- Benchmarking Table -->
+      <div class="panel">
+        <h3 class="panel-title">Interface Benchmarking &amp; Visual Inspirations</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Benchmarked Interface</th>
+                <th>Key Features &amp; Interaction Patterns</th>
+                <th>Design Takeaway for Nexus Kiosk</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-strong">Retronova (Timeless Fashion)</td>
+                <td>Hover interference effects, glitch scroll transitions, dark color palette</td>
+                <td>Inspired our color palette; discarded heavy scroll effects due to totem navigation latency.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Recurso (Sci-Fi Action Trilogy)</td>
+                <td>Minimalist HUD elements, pop-up menus, responsive background cards</td>
+                <td>Adopted clean HUD-style framing containers for flight status details and passenger forms.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Astranova</td>
+                <td>Interactive orbital planet selection, "Open Portal" landing screen</td>
+                <td>Adapted orbital planet mechanics into our interactive dimension selection flow.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Multiverse X</td>
+                <td>Particle curtain scroll effects, mouse-responsive particle layers</td>
+                <td>Evaluated particle depth; simplified visuals to ensure instant rendering on public hardware.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Erikte Travel</td>
+                <td>Flight route computer aesthetic, dynamic text scramble button responses</td>
+                <td>Integrated dynamic text scramble loading effects on the Stand-By screen to signal live data translation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive Color Architecture Explorer -->
+      <div class="panel-hud">
+        <div class="kiosk-topbar">
+          <div>
+            <span class="data-label">Interactive Token Inspector</span>
+            <h3 class="panel-title" style="margin-bottom:0;">Color Architecture: Final Deep Space Palette</h3>
+          </div>
+          <span class="badge badge-cyan" id="active-swatch-badge">Selected: Deep Space (#0A2626)</span>
+        </div>
+
+        <p class="td-muted" style="margin:0;">
+          Select any swatch below to inspect its token role, contrast behavior, and ergonomic rationale on public touchscreen glass.
+        </p>
+
+        <div class="swatch-grid" role="group" aria-label="Color palette swatches">
+          <button type="button" class="swatch-card is-active" onclick="selectSwatch('deep-space', this)">
+            <div class="swatch-chip swatch-deep-space"></div>
+            <span class="td-strong">Deep Space (Primary Base)</span>
+            <span class="td-mono">#0A2626</span>
+          </button>
+          <button type="button" class="swatch-card" onclick="selectSwatch('deep-space-2', this)">
+            <div class="swatch-chip swatch-deep-space-2"></div>
+            <span class="td-strong">Deep Space 2 (Surface L2)</span>
+            <span class="td-mono">#104040</span>
+          </button>
+          <button type="button" class="swatch-card" onclick="selectSwatch('deep-space-3', this)">
+            <div class="swatch-chip swatch-deep-space-3"></div>
+            <span class="td-strong">Deep Space 3 (Surface L3)</span>
+            <span class="td-mono">#3C8080</span>
+          </button>
+          <button type="button" class="swatch-card" onclick="selectSwatch('portal-glow', this)">
+            <div class="swatch-chip swatch-portal-glow"></div>
+            <span class="td-strong">Portal Glow (Primary Accent)</span>
+            <span class="td-mono">#5ECCCC</span>
+          </button>
+          <button type="button" class="swatch-card" onclick="selectSwatch('portal-glow-2', this)">
+            <div class="swatch-chip swatch-portal-glow-2"></div>
+            <span class="td-strong">Portal Glow 2 (Soft Accent)</span>
+            <span class="td-mono">rgba(94, 204, 204, 0.15)</span>
+          </button>
+          <button type="button" class="swatch-card" onclick="selectSwatch('neutron-star', this)">
+            <div class="swatch-chip swatch-neutron-star"></div>
+            <span class="td-strong">Neutron Star (Typography)</span>
+            <span class="td-mono">#E3E3E3</span>
+          </button>
+          <button type="button" class="swatch-card" onclick="selectSwatch('solar-flare', this)">
+            <div class="swatch-chip swatch-solar-flare"></div>
+            <span class="td-strong">Solar Flare (Warning/Status)</span>
+            <span class="td-mono">#CCA95E</span>
+          </button>
+        </div>
+
+        <div class="panel-recessed" id="swatch-detail-panel" aria-live="polite">
+          <div class="grid-2">
+            <div>
+              <span class="data-label">Ergonomic Rationale</span>
+              <h4 class="panel-title" id="swatch-detail-name" style="margin-top:var(--space-xs);">Deep Space (Primary Base) — #0A2626</h4>
+              <p id="swatch-detail-desc" style="margin:0;color:var(--on-surface-variant);">
+                Deep teal dark-mode base eliminating ambient light reflection and eye fatigue under bright airport terminal overhead fixtures.
+              </p>
+            </div>
+            <div>
+              <span class="data-label">Token Verification</span>
+              <p id="swatch-detail-contrast" style="margin:var(--space-xs) 0 0 0;color:var(--primary);font-family:var(--font-label);font-size:0.9rem;">
+                Neutron Star (#E3E3E3) contrast on #0A2626: 12.2:1 (WCAG AAA)
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Typography Specifications & Scrapped vs Final Comparison -->
+      <div class="grid-asymmetric">
+        <div class="panel">
+          <h3 class="panel-title">Typographic Hierarchy &amp; Standing-Distance Testing</h3>
+          <p class="td-muted" style="margin-top:0;">
+            Initial wireframe tests with <em>Nostromo</em>, <em>Dune Rise</em>, <em>Iosevka</em>, and <em>Supply</em> showed tracking and kerning collapse at standing distances. Replacing them with <em>Orbitron</em> and <em>Chakra Petch</em> restored letterform separation from 50–70 cm away.
+          </p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Font Role</th>
+                  <th>Selected Typeface</th>
+                  <th>Scale &amp; Styling</th>
+                  <th>Ergonomic Function</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td-strong">Primary Headings (H1)</td>
+                  <td class="td-mono">Orbitron</td>
+                  <td>3.6rem / Line-height 4.68rem (Semibold)</td>
+                  <td>Geometric, wide letterforms ensuring instant brand recognition and title scannability.</td>
+                </tr>
+                <tr>
+                  <td class="td-strong">Secondary Headings (H2)</td>
+                  <td class="td-mono">Orbitron</td>
+                  <td>2.4rem / Line-height 3.84rem (Semibold)</td>
+                  <td>Clear section separation across major modal headers and step milestones.</td>
+                </tr>
+                <tr>
+                  <td class="td-strong">Subheadings (H3)</td>
+                  <td class="td-mono">Chakra Petch</td>
+                  <td>1.2rem / Line-height 1.56rem (Light)</td>
+                  <td>Structured, square-proportioned typeface for card labels and form headers.</td>
+                </tr>
+                <tr>
+                  <td class="td-strong">Body &amp; Tabular Data</td>
+                  <td class="td-mono">Chakra Petch</td>
+                  <td>1.0rem / Line-height 1.60rem (Regular)</td>
+                  <td>Clean vertical alignment for tabular departure times, passenger names, and prices.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Moodboard vs Final Toggle + Placeholder -->
+        <div class="panel-recessed" style="display:grid;gap:var(--space-md);">
+          <div class="kiosk-topbar">
+            <span class="data-label">Moodboard Evolution Preview</span>
+            <div class="control-row" role="group" aria-label="Toggle moodboard comparison">
+              <button type="button" class="btn is-active" id="btn-final-palette" onclick="setPalettePreview('final')">Final Deep Space</button>
+              <button type="button" class="btn" id="btn-scrapped-palette" onclick="setPalettePreview('scrapped')">Scrapped Bright</button>
+            </div>
+          </div>
+
+          <div class="type-stage is-final" id="palette-preview-stage" aria-live="polite">
+            <span class="data-label" id="stage-kicker">FINAL SYSTEM · LOW-GLARE DARK MODE</span>
+            <h4 id="stage-h1" style="font-family:var(--font-headline);font-size:1.75rem;line-height:1.25;margin:var(--space-sm) 0;">
+              GATE 04-B · NEO-BABYLON
+            </h4>
+            <p class="stage-muted" id="stage-body" style="margin:0 0 var(--space-md) 0;">
+              Chakra Petch 1.0rem / 1.60rem maintains crisp vertical tabular alignment under overhead terminal fixtures at 50–70 cm standing distance.
+            </p>
+            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid currentColor;padding-top:var(--space-sm);font-family:var(--font-label);font-size:0.85rem;">
+              <span id="stage-time">DEP 14:35 · 22 MIN</span>
+              <span id="stage-status" style="color:var(--primary);">ON SCHEDULE</span>
+            </div>
+          </div>
+
+          <figure class="figure-placeholder" style="margin:0;">
+            <div class="figure-header">
+              <span class="figure-tag"><i data-lucide="layers" aria-hidden="true"></i> Image Placeholder — Fig. 03</span>
+              <span class="badge">Scrapped vs. Final</span>
+            </div>
+            <div class="figure-canvas" style="min-height:150px;">
+              <svg viewBox="0 0 360 140" role="img" aria-label="Comparison schematic between bright scrapped moodboard and final dark-mode palette">
+                <rect x="8" y="10" width="160" height="120" rx="4" fill="var(--scrap-bg)" stroke="var(--scrap-border)"/>
+                <text x="88" y="34" text-anchor="middle" fill="var(--scrap-ink)" font-size="9" font-family="IBM Plex Mono, monospace">SCRAPPED: BRIGHT</text>
+                <rect x="24" y="46" width="128" height="22" rx="3" fill="var(--scrap-accent)" opacity="0.25"/>
+                <text x="88" y="60" text-anchor="middle" fill="var(--scrap-ink)" font-size="8" font-family="IBM Plex Mono, monospace">High Glare + Neon Gradient</text>
+                <text x="88" y="96" text-anchor="middle" fill="var(--scrap-ink)" font-size="8" font-family="IBM Plex Mono, monospace">Dune Rise / Iosevka</text>
+                <text x="88" y="112" text-anchor="middle" fill="var(--scrap-accent)" font-size="8" font-family="IBM Plex Mono, monospace">Kerning issues at 60cm</text>
+
+                <rect x="192" y="10" width="160" height="120" rx="4" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="272" y="34" text-anchor="middle" fill="var(--primary)" font-size="9" font-family="IBM Plex Mono, monospace">FINAL: DEEP SPACE</text>
+                <rect x="208" y="46" width="128" height="22" rx="3" fill="var(--surface-container)" stroke="var(--outline)"/>
+                <text x="272" y="60" text-anchor="middle" fill="var(--on-surface)" font-size="8" font-family="Orbitron, sans-serif">ORBITRON HEAD</text>
+                <text x="272" y="96" text-anchor="middle" fill="var(--on-surface-variant)" font-size="8" font-family="Chakra Petch, sans-serif">Chakra Petch Tabular</text>
+                <text x="272" y="112" text-anchor="middle" fill="var(--positive)" font-size="8" font-family="IBM Plex Mono, monospace">Zero-glare 12.2:1</text>
+              </svg>
+            </div>
+            <figcaption class="figure-caption">
+              Side-by-side comparison of initial scrapped bright moodboards versus the final dark-mode palette and typographic scale.
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: USER RESEARCH & DETAILED PERSONAS -->
+    <section class="case-section reveal" id="research" aria-labelledby="sec4-title">
+      <div class="section-header">
+        <span class="section-index">04 / User Research &amp; Detailed Personas</span>
+        <h2 class="section-title" id="sec4-title">Designing for neurodivergent sensory needs improved transit speed for all travelers</h2>
+        <p class="section-intro">
+          Synthesizing traveler profiles across three multiversal tiers revealed that predictable steps, icon-supported labels, and glare-free contrast directly alleviate travel anxiety—especially for autistic travelers experiencing sensory overload.
+        </p>
+      </div>
+
+      <!-- Multiversal Traveler Spectrum -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Traveler Category</th>
+              <th>Primary Needs &amp; Motivations</th>
+              <th>Key Design Response</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-strong">Scientific Explorers &amp; Scholars</td>
+              <td>Rapid transit booking, high data density, precise route details</td>
+              <td>Tabular departure lists displaying exact durations and platform numbers.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Interdimensional Tourists</td>
+              <td>Intuitive navigation, clear destination visuals, leisure options</td>
+              <td>Simple planet-based dimension selector and clear baggage size guides.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Daily Business Commuters</td>
+              <td>Minimal steps, fast check-in, immediate boarding pass issuance</td>
+              <td>One-tap check-in, saved passenger profile loading, and quick barcode scanning.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Persona Card: Nabû-Iddin ("Nabu") -->
+      <article class="persona-shell" aria-labelledby="persona-name">
+        <div class="persona-top">
+          <div class="persona-avatar" aria-hidden="true">
+            <i data-lucide="user-check" style="width:40px;height:40px;"></i>
+          </div>
+          <div style="display:grid;gap:var(--space-xs);">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--space-sm);">
+              <div>
+                <span class="data-label">Primary Persona Profile</span>
+                <h3 class="panel-title" id="persona-name" style="margin:0;font-size:1.5rem;">Nabû-Iddin ("Nabu")</h3>
+              </div>
+              <div class="control-row">
+                <span class="badge badge-cyan">Age 45 · Interdimensional Architect</span>
+                <span class="badge badge-amber">Autistic Traveler · Sensory Accommodations</span>
+              </div>
+            </div>
+            <p style="margin:var(--space-xs) 0 0 0;color:var(--on-surface-variant);max-width:72ch;">
+              Traveling from Kibrāt, Neo-Babylon to supervise the construction of a foreign embassy. Nabu experiences acute sensory discomfort from loud terminal noise and harsh lighting; having traveled extensively across dimensions, he requires a predictable, streamlined interface free of visual clutter.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid-asymmetric">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Persona Attribute</th>
+                  <th>Data &amp; Specifics</th>
+                  <th>UX System Accommodation</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td-strong">Origin &amp; Language</td>
+                  <td>Kibrāt, Neo-Babylon / Akkadian Language (Shekel Currency)</td>
+                  <td>Dimension selector auto-configures Akkadian text and Shekel pricing defaults.</td>
+                </tr>
+                <tr>
+                  <td class="td-strong">Travel Motivation</td>
+                  <td>Designing and supervising the Neo-Babylon embassy build</td>
+                  <td>Streamlined flow focused purely on transit speed and schedule precision.</td>
+                </tr>
+                <tr>
+                  <td class="td-strong">Pain Points &amp; Frustrations</td>
+                  <td>Loud terminal noises, harsh bright lights, complex multi-step menus</td>
+                  <td>Low-glare dark palette, icon-supported text labels, predictable step navigation.</td>
+                </tr>
+                <tr>
+                  <td class="td-strong">Accessibility Needs</td>
+                  <td>Clear visual icon scaffolding alongside text; precise delay updates</td>
+                  <td>Explicit delay status updates on departures and visual accessibility checkboxes.</td>
+                </tr>
+                <tr>
+                  <td class="td-strong">Tech &amp; Travel Experience</td>
+                  <td>High dimensional travel experience; moderate patience for clunky UI</td>
+                  <td>Removed redundant steps; provided single-tap navigation buttons across screens.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="panel-recessed" style="display:grid;gap:var(--space-lg);">
+            <div>
+              <span class="data-label">Sensory &amp; Behavioral Profile</span>
+              <div class="meter-list" style="margin-top:var(--space-md);">
+                <div class="meter-row">
+                  <div class="meter-head">
+                    <span>Dimensional Travel Experience</span>
+                    <span class="td-mono">90%</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill" style="width:90%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-head">
+                    <span>Need for Predictable Navigation</span>
+                    <span class="td-mono">95%</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill is-sage" style="width:95%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-head">
+                    <span>Sensitivity to Glare &amp; Terminal Noise</span>
+                    <span class="td-mono">88%</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill is-amber" style="width:88%;"></div></div>
+                </div>
+                <div class="meter-row">
+                  <div class="meter-head">
+                    <span>Patience for Clunky Multi-Menu UI</span>
+                    <span class="td-mono">35%</span>
+                  </div>
+                  <div class="meter-track"><div class="meter-fill is-amber" style="width:35%;"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="border-top:var(--hairline);padding-top:var(--space-md);display:grid;gap:var(--space-sm);">
+              <span class="data-label">Interactive System Response Test</span>
+              <button type="button" class="btn btn-primary" onclick="applyNabuPreset()">
+                <i data-lucide="sparkles" aria-hidden="true"></i> Apply Nabu's Defaults in Kiosk Simulator (Step 01)
+              </button>
+              <span id="nabu-preset-feedback" class="td-muted" style="font-size:0.9rem;" aria-live="polite">
+                Presets Kibrāt (Neo-Babylon), Akkadian localization, and Shekel currency in Section 05 below.
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <figure class="figure-placeholder" style="margin:0;">
+          <div class="figure-header">
+            <span class="figure-tag"><i data-lucide="id-card" aria-hidden="true"></i> Image Placeholder — Fig. 04</span>
+            <span class="badge">Persona Telemetry Sheet</span>
+          </div>
+          <div class="figure-canvas" style="min-height:150px;">
+            <svg viewBox="0 0 380 130" role="img" aria-label="Persona Card visual layout schematic for Nabû-Iddin">
+              <rect x="8" y="8" width="364" height="114" rx="5" fill="var(--background)" stroke="var(--outline)"/>
+              <polygon points="48,24 72,38 72,66 48,80 24,66 24,38" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="1.5"/>
+              <text x="48" y="56" text-anchor="middle" fill="var(--primary)" font-size="10" font-family="Orbitron, sans-serif">NABU</text>
+              <text x="96" y="34" fill="var(--on-surface)" font-size="11" font-family="Orbitron, sans-serif">NABÛ-IDDIN · KIBRĀT</text>
+              <text x="96" y="50" fill="var(--on-surface-variant)" font-size="8.5" font-family="Chakra Petch, sans-serif">Lang: Akkadian | Currency: Shekel | Focus: Predictability</text>
+              <rect x="96" y="64" width="120" height="8" rx="3" fill="var(--surface-container)"/>
+              <rect x="96" y="64" width="108" height="8" rx="3" fill="var(--primary)"/>
+              <rect x="96" y="80" width="120" height="8" rx="3" fill="var(--surface-container)"/>
+              <rect x="96" y="80" width="105" height="8" rx="3" fill="var(--warning)"/>
+              <rect x="234" y="60" width="122" height="42" rx="4" fill="var(--surface-container)" stroke="var(--outline)"/>
+              <text x="295" y="78" text-anchor="middle" fill="var(--positive)" font-size="8.5" font-family="IBM Plex Mono, monospace">ICON SCAFFOLDING</text>
+              <text x="295" y="92" text-anchor="middle" fill="var(--on-surface)" font-size="8" font-family="IBM Plex Mono, monospace">LOW-GLARE + DELAY ALERTS</text>
+            </svg>
+          </div>
+          <figcaption class="figure-caption">
+            Complete Persona Card layout for Nabû-Iddin showing profile data, tech familiarity sliders, and sensory accessibility requirements.
+          </figcaption>
+        </figure>
+      </article>
+
+      <!-- Inclusive Feature Matrix -->
+      <div class="panel">
+        <h3 class="panel-title">Inclusive Feature Matrix</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Accessibility &amp; Feature Domain</th>
+                <th>Implementation Standard</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="td-strong">Special Assistance Selection</td>
+                <td>Dedicated single-tap checkboxes for <em>Wheelchair user</em>, <em>Visual impairment</em>, and <em>Hearing impairment</em>.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Baggage Size Standardization</td>
+                <td>Visual dimension guides for Personal Items (40×20×25 cm), Carry-on (55×40×20 cm), and Checked Luggage (80×120×120 cm up to 10 qM☉).</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Animal Transport Categorization</td>
+                <td>Clear separation between certified <em>Assistance Animals</em> (medical/disability) and general <em>Pet Companions</em>.</td>
+              </tr>
+              <tr>
+                <td class="td-strong">Multi-Currency Checkout</td>
+                <td>Flexible support for traditional <em>Credit Cards</em>, <em>Chronocurrency</em>, and digital <em>Lapypay</em>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: INFORMATION ARCHITECTURE & INTERACTIVE 5-STEP KIOSK JOURNEY -->
+    <section class="case-section reveal" id="architecture" aria-labelledby="sec5-title">
+      <div class="section-header">
+        <span class="section-index">05 / Information Architecture &amp; Navigation Journey</span>
+        <h2 class="section-title" id="sec5-title">A strict 5-step linear journey prevents choice paralysis in crowded halls</h2>
+        <p class="section-intro">
+          Fixed top navigation bars and persistent step indicators allow passengers to review or adjust prior choices without losing booking context. Explore each stage directly inside the interactive kiosk preview below.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Step #</th>
+              <th>Screen Name</th>
+              <th>Core Function &amp; User Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-mono">00</td>
+              <td class="td-strong">Stand-By Screen</td>
+              <td>Low-power idle state displaying ambient travel alerts and a central pulsing touch trigger.</td>
+            </tr>
+            <tr>
+              <td class="td-mono">01</td>
+              <td class="td-strong">Dimension &amp; Language Setup</td>
+              <td>Interactive orbital planet selection configuring departure dimension, language, and currency defaults.</td>
+            </tr>
+            <tr>
+              <td class="td-mono">02</td>
+              <td class="td-strong">Home Hub</td>
+              <td>Central 5-option navigation menu: <em>Buy Ticket</em>, <em>Check-in</em>, <em>Rides Info</em>, <em>Assistance &amp; FAQs</em>, and <em>Map &amp; Directions</em>.</td>
+            </tr>
+            <tr>
+              <td class="td-mono">03</td>
+              <td class="td-strong">Ride Search &amp; Selection</td>
+              <td>Filterable schedule list with date selectors displaying route duration, departure times, and prices.</td>
+            </tr>
+            <tr>
+              <td class="td-mono">04</td>
+              <td class="td-strong">Passenger Details &amp; Add-ons</td>
+              <td>Stepwise wizard covering Passenger Info → Luggage Allowance → Special Assistance → Animal Companions.</td>
+            </tr>
+            <tr>
+              <td class="td-mono">05</td>
+              <td class="td-strong">Payment &amp; Boarding Pass</td>
+              <td>Multi-currency checkout, optical barcode ticket scanner, and printed digital boarding pass confirmation.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive 5-Step Kiosk Simulator -->
+      <div class="kiosk-frame" aria-label="Interactive Kiosk Journey Simulator">
+        <div class="kiosk-topbar">
+          <div>
+            <span class="data-label">Interactive Prototype Walkthrough</span>
+            <h3 class="panel-title" style="margin:0;">Test the 5-Step Kiosk Flow</h3>
+          </div>
+          <span class="badge badge-cyan" id="kiosk-config-pill">Origin: Earth · English · Credits</span>
+        </div>
+
+        <div class="kiosk-stepper" role="group" aria-label="Kiosk workflow steps">
+          <button type="button" class="step-btn is-active" onclick="setKioskStep(0)" id="step-tab-0">
+            <span class="data-label">Step 00</span>
+            <span class="td-strong">Stand-By</span>
+          </button>
+          <button type="button" class="step-btn" onclick="setKioskStep(1)" id="step-tab-1">
+            <span class="data-label">Step 01</span>
+            <span class="td-strong">Dimension</span>
+          </button>
+          <button type="button" class="step-btn" onclick="setKioskStep(2)" id="step-tab-2">
+            <span class="data-label">Step 02</span>
+            <span class="td-strong">Home Hub</span>
+          </button>
+          <button type="button" class="step-btn" onclick="setKioskStep(3)" id="step-tab-3">
+            <span class="data-label">Step 03</span>
+            <span class="td-strong">Ride Search</span>
+          </button>
+          <button type="button" class="step-btn" onclick="setKioskStep(4)" id="step-tab-4">
+            <span class="data-label">Step 04</span>
+            <span class="td-strong">Details &amp; Add-ons</span>
+          </button>
+          <button type="button" class="step-btn" onclick="setKioskStep(5)" id="step-tab-5">
+            <span class="data-label">Step 05</span>
+            <span class="td-strong">Payment &amp; Pass</span>
+          </button>
+        </div>
+
+        <div class="kiosk-screen" id="kiosk-screen-body" aria-live="polite">
+          <div class="kiosk-topbar">
+            <span class="data-label">Screen 00 · Stand-By Mode</span>
+            <span class="badge badge-amber">Quantum Alert: Sector 7 Delay +4m</span>
+          </div>
+          <div style="display:grid;justify-items:center;text-align:center;gap:var(--space-md);padding:var(--space-md) 0;">
+            <button type="button" class="hex-badge" style="width:92px;height:80px;cursor:pointer;" onclick="setKioskStep(1)" aria-label="Touch hexagon to enter Step 01">
+              START
+            </button>
+            <div style="display:grid;gap:var(--space-xs);">
+              <span class="td-strong" style="font-family:var(--font-headline);font-size:1.25rem;">TOUCH ANYWHERE TO START</span>
+              <span class="td-mono" id="scramble-label">ERIKTE-INSPIRED SCRAMBLE READY</span>
+            </div>
+            <button type="button" class="btn" onclick="triggerScramble()">Preview Text Scramble Effect</button>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure-placeholder" style="margin:0;">
+        <div class="figure-header">
+          <span class="figure-tag"><i data-lucide="git-branch" aria-hidden="true"></i> Image Placeholder — Fig. 05</span>
+          <span class="badge badge-cyan">Linear Flow Architecture</span>
+        </div>
+        <div class="figure-canvas" style="min-height:150px;">
+          <svg viewBox="0 0 580 110" role="img" aria-label="Information Architecture Flowchart from Stand-By screen to Boarding Pass">
+            <rect x="6" y="28" width="80" height="50" rx="4" fill="var(--surface-container)" stroke="var(--outline)"/>
+            <text x="46" y="49" text-anchor="middle" fill="var(--primary)" font-size="8" font-family="IBM Plex Mono, monospace">00</text>
+            <text x="46" y="64" text-anchor="middle" fill="var(--on-surface)" font-size="8.5" font-family="Chakra Petch, sans-serif">Stand-By</text>
+            <line x1="86" y1="53" x2="104" y2="53" stroke="var(--primary)" stroke-width="1.5"/>
+
+            <rect x="104" y="28" width="82" height="50" rx="4" fill="var(--surface-container)" stroke="var(--outline)"/>
+            <text x="145" y="49" text-anchor="middle" fill="var(--primary)" font-size="8" font-family="IBM Plex Mono, monospace">01</text>
+            <text x="145" y="64" text-anchor="middle" fill="var(--on-surface)" font-size="8.5" font-family="Chakra Petch, sans-serif">Dimension</text>
+            <line x1="186" y1="53" x2="204" y2="53" stroke="var(--primary)" stroke-width="1.5"/>
+
+            <rect x="204" y="28" width="80" height="50" rx="4" fill="var(--surface-container)" stroke="var(--primary)"/>
+            <text x="244" y="49" text-anchor="middle" fill="var(--primary)" font-size="8" font-family="IBM Plex Mono, monospace">02</text>
+            <text x="244" y="64" text-anchor="middle" fill="var(--on-surface)" font-size="8.5" font-family="Chakra Petch, sans-serif">Home Hub</text>
+            <line x1="284" y1="53" x2="302" y2="53" stroke="var(--primary)" stroke-width="1.5"/>
+
+            <rect x="302" y="28" width="82" height="50" rx="4" fill="var(--surface-container)" stroke="var(--outline)"/>
+            <text x="343" y="49" text-anchor="middle" fill="var(--primary)" font-size="8" font-family="IBM Plex Mono, monospace">03</text>
+            <text x="343" y="64" text-anchor="middle" fill="var(--on-surface)" font-size="8.5" font-family="Chakra Petch, sans-serif">Ride Search</text>
+            <line x1="384" y1="53" x2="402" y2="53" stroke="var(--primary)" stroke-width="1.5"/>
+
+            <rect x="402" y="28" width="82" height="50" rx="4" fill="var(--surface-container)" stroke="var(--outline)"/>
+            <text x="443" y="49" text-anchor="middle" fill="var(--primary)" font-size="8" font-family="IBM Plex Mono, monospace">04</text>
+            <text x="443" y="64" text-anchor="middle" fill="var(--on-surface)" font-size="8.5" font-family="Chakra Petch, sans-serif">Passenger</text>
+            <line x1="484" y1="53" x2="502" y2="53" stroke="var(--primary)" stroke-width="1.5"/>
+
+            <rect x="502" y="28" width="72" height="50" rx="4" fill="var(--surface-container)" stroke="var(--positive)"/>
+            <text x="538" y="49" text-anchor="middle" fill="var(--positive)" font-size="8" font-family="IBM Plex Mono, monospace">05</text>
+            <text x="538" y="64" text-anchor="middle" fill="var(--on-surface)" font-size="8.5" font-family="Chakra Petch, sans-serif">Pass Print</text>
+          </svg>
+        </div>
+        <figcaption class="figure-caption">
+          Information Architecture Flowchart illustrating the primary booking path from Stand-By screen to printed Boarding Pass.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 6: DESIGN SYSTEM & ATOMIC ARCHITECTURE -->
+    <section class="case-section reveal" id="design-system" aria-labelledby="sec6-title">
+      <div class="section-header">
+        <span class="section-index">06 / Design System &amp; Atomic Architecture</span>
+        <h2 class="section-title" id="sec6-title">Atomic components enforce visual cohesion across all five kiosk flows</h2>
+        <p class="section-intro">
+          Structured using Atomic Design principles in Figma, reusable primitives scale cleanly from chamfered geometric containers and touch atoms up to complex form organisms without visual drift.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>System Level</th>
+              <th>UI Components Included</th>
+              <th>Design System Specification</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-strong">Identity &amp; Shapes</td>
+              <td>Geometric Containers</td>
+              <td>Chamfered rectangles (cut corners), Hexagons, Circles, and Standard Rectangles.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Atoms</td>
+              <td>Icons, Buttons &amp; Inputs</td>
+              <td>Section icons, direction arrows, primary touch buttons, text fields, radio buttons, checkboxes, and counters.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Molecules</td>
+              <td>Compound Inputs &amp; Controls</td>
+              <td>Custom dimension dropdowns, horizontal progress trackers, baggage selection cards, and date pickers.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Organisms</td>
+              <td>Complex Functional Blocks</td>
+              <td>Ride search filter panel, tabular search result rows, payment form block, and virtual keyboard overlay.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Atomic Component Filter -->
+      <div class="panel-hud" style="display:grid;gap:var(--space-md);">
+        <div class="kiosk-topbar">
+          <div>
+            <span class="data-label">Interactive Component Library</span>
+            <h3 class="panel-title" style="margin:0;">Inspect Atomic Design Specimens</h3>
+          </div>
+          <div class="control-row" role="group" aria-label="Filter atomic design levels">
+            <button type="button" class="btn is-active" onclick="filterAtomic('all', this)">All Levels</button>
+            <button type="button" class="btn" onclick="filterAtomic('shapes', this)">Identity &amp; Shapes</button>
+            <button type="button" class="btn" onclick="filterAtomic('atoms', this)">Atoms</button>
+            <button type="button" class="btn" onclick="filterAtomic('molecules', this)">Molecules</button>
+            <button type="button" class="btn" onclick="filterAtomic('organisms', this)">Organisms</button>
+          </div>
+        </div>
+
+        <div class="specimen-grid" id="atomic-specimens">
+          <div class="specimen-card" data-level="shapes">
+            <span class="badge badge-cyan">Identity &amp; Shapes</span>
+            <div class="chamfer-box">
+              <span class="data-label">Chamfered HUD Container</span>
+              <p style="margin:var(--space-xs) 0 0 0;font-size:0.9rem;">Cut-corner polygon frame establishes sci-fi legibility without distracting glow.</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:var(--space-md);">
+              <span class="hex-badge">HEX</span>
+              <span class="td-muted" style="font-size:0.88rem;">Hexagon Stand-By trigger &amp; orbital planet nodes</span>
+            </div>
+          </div>
+
+          <div class="specimen-card" data-level="atoms">
+            <span class="badge badge-cyan">Atoms</span>
+            <div class="control-row">
+              <button type="button" class="btn btn-primary">Confirm Route</button>
+              <button type="button" class="btn" onclick="stepCounter(-1)" aria-label="Decrease luggage count">−</button>
+              <span class="td-mono" id="atomic-counter">1</span>
+              <button type="button" class="btn" onclick="stepCounter(1)" aria-label="Increase luggage count">+</button>
+            </div>
+            <label class="check-pill">
+              <input type="checkbox" checked>
+              <span>Visual impairment assistance</span>
+            </label>
+          </div>
+
+          <div class="specimen-card" data-level="molecules">
+            <span class="badge badge-sage">Molecules</span>
+            <div class="panel-recessed" style="padding:var(--space-sm) var(--space-md);">
+              <span class="data-label">Baggage Card · Carry-On</span>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:var(--space-xs);">
+                <span class="td-strong">55 × 40 × 20 cm</span>
+                <span class="badge badge-cyan">Included</span>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;">
+              <div style="height:6px;background:var(--primary);border-radius:2px;"></div>
+              <div style="height:6px;background:var(--primary);border-radius:2px;"></div>
+              <div style="height:6px;background:var(--surface-l3);border-radius:2px;"></div>
+              <div style="height:6px;background:var(--surface-container-low);border-radius:2px;"></div>
+            </div>
+            <span class="td-muted" style="font-size:0.86rem;">Horizontal step progress tracker</span>
+          </div>
+
+          <div class="specimen-card" data-level="organisms">
+            <span class="badge badge-amber">Organisms</span>
+            <div class="panel-recessed" style="padding:var(--space-sm) var(--space-md);display:grid;gap:var(--space-xs);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="td-mono">14:35 → 14:57</span>
+                <span class="badge badge-amber">Quantum Delay +4m</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.9rem;">
+                <span>Platform 04 · Direct</span>
+                <span class="td-strong">42 Shekels</span>
+              </div>
+            </div>
+            <span class="td-muted" style="font-size:0.86rem;">Tabular search row organism &amp; payment block</span>
+          </div>
+        </div>
+      </div>
+
+      <figure class="figure-placeholder" style="margin:0;">
+        <div class="figure-header">
+          <span class="figure-tag"><i data-lucide="component" aria-hidden="true"></i> Image Placeholder — Fig. 06</span>
+          <span class="badge">Atomic Sheet</span>
+        </div>
+        <div class="figure-canvas" style="min-height:140px;">
+          <svg viewBox="0 0 460 120" role="img" aria-label="Atomic Design System sheet schematic">
+            <rect x="8" y="14" width="96" height="92" rx="4" fill="var(--background)" stroke="var(--outline)"/>
+            <text x="56" y="34" text-anchor="middle" fill="var(--primary)" font-size="8.5" font-family="IBM Plex Mono, monospace">SHAPES</text>
+            <polygon points="34,54 78,54 84,60 84,84 78,90 34,90 28,84 28,60" fill="var(--surface-container)" stroke="var(--primary)"/>
+            <rect x="122" y="14" width="96" height="92" rx="4" fill="var(--background)" stroke="var(--outline)"/>
+            <text x="170" y="34" text-anchor="middle" fill="var(--primary)" font-size="8.5" font-family="IBM Plex Mono, monospace">ATOMS</text>
+            <rect x="138" y="50" width="64" height="18" rx="3" fill="var(--primary)"/>
+            <rect x="138" y="76" width="64" height="16" rx="3" fill="var(--surface-container)" stroke="var(--outline)"/>
+            <rect x="236" y="14" width="96" height="92" rx="4" fill="var(--background)" stroke="var(--outline)"/>
+            <text x="284" y="34" text-anchor="middle" fill="var(--positive)" font-size="8.5" font-family="IBM Plex Mono, monospace">MOLECULES</text>
+            <rect x="250" y="50" width="68" height="42" rx="3" fill="var(--surface-container)" stroke="var(--positive)"/>
+            <rect x="350" y="14" width="102" height="92" rx="4" fill="var(--background)" stroke="var(--warning)"/>
+            <text x="401" y="34" text-anchor="middle" fill="var(--warning)" font-size="8.5" font-family="IBM Plex Mono, monospace">ORGANISMS</text>
+            <rect x="364" y="48" width="74" height="46" rx="3" fill="var(--surface-container)" stroke="var(--warning)"/>
+          </svg>
+        </div>
+        <figcaption class="figure-caption">
+          Design System Sheet showcasing Atomic Design elements from chamfered shapes and icons to complex form organisms.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 7: USABILITY ITERATIONS: WIREFRAMES TO HIGH-FI -->
+    <section class="case-section reveal" id="iterations" aria-labelledby="sec7-title">
+      <div class="section-header">
+        <span class="section-index">07 / Usability Iterations: Wireframes to High-Fi Mockups</span>
+        <h2 class="section-title" id="sec7-title">Expanding touch targets and relocating the scanner resolved physical totem friction</h2>
+        <p class="section-intro">
+          Evaluating low-fidelity wireframes against physical kiosk constraints exposed critical ergonomic issues—especially small embedded button targets and arm occlusion over the top-mounted optical barcode scanner.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Interface Screen</th>
+              <th>Wireframe Usability Deficit</th>
+              <th>High-Fidelity UX Solution</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="td-strong">Stand-By Trigger</td>
+              <td>Static hand graphic with ambiguous "Press to continue" text label.</td>
+              <td>Pulsing central hexagon touch zone with animated text scramble and "Touch anywhere to start" prompt.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Home Hub Cards</td>
+              <td>Small text buttons embedded inside card containers restricting tap area.</td>
+              <td>Full-card touchable container targets maximizing touch surface area in compliance with Fitts's Law.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Optical Ticket Scanner</td>
+              <td>"Scan Ticket" button positioned below the virtual on-screen keyboard.</td>
+              <td>Relocated scan button to the top-right corner above the keyboard to prevent physical hand occlusion of the scanner lens.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Search Result Rows</td>
+              <td>Redundant train icon graphics cluttering individual departure rows.</td>
+              <td>Removed redundant icons to streamline tabular data alignment and reduce visual noise during fast scanning.</td>
+            </tr>
+            <tr>
+              <td class="td-strong">Help &amp; Wayfinding</td>
+              <td>Golden sidebar layout causing navigation confusion on secondary screens.</td>
+              <td>Replaced golden sidebar with an expandable accordion FAQ list and simplified regular map geometries.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Wireframe vs High-Fi Ergonomic Comparison -->
+      <div class="wireframe-stage">
+        <div class="kiosk-topbar">
+          <div>
+            <span class="data-label">Critical Usability Fixes</span>
+            <h3 class="panel-title" style="margin:0;">Inspect Wireframe Deficit vs. High-Fi Resolution</h3>
+          </div>
+          <div class="control-row" role="group" aria-label="Toggle wireframe versus high fidelity">
+            <button type="button" class="btn is-active" id="btn-mode-hifi" onclick="setIterationMode('hifi')">High-Fi Solution</button>
+            <button type="button" class="btn" id="btn-mode-wire" onclick="setIterationMode('wireframe')">Early Wireframe Deficit</button>
+          </div>
+        </div>
+
+        <div class="grid-2" id="iteration-comparison-grid" aria-live="polite">
+          <!-- Populated dynamically by setIterationMode() -->
+        </div>
+      </div>
+
+      <figure class="figure-placeholder" style="margin:0;">
+        <div class="figure-header">
+          <span class="figure-tag"><i data-lucide="columns-2" aria-hidden="true"></i> Image Placeholder — Fig. 07</span>
+          <span class="badge badge-sage">Wireframe vs. High-Fi</span>
+        </div>
+        <div class="figure-canvas" style="min-height:150px;">
+          <svg viewBox="0 0 460 130" role="img" aria-label="Side-by-side usability comparison schematic for Stand-By, Home Hub, and Scanner screens">
+            <rect x="8" y="10" width="210" height="110" rx="4" fill="var(--surface-container-low)" stroke="var(--warning)"/>
+            <text x="113" y="28" text-anchor="middle" fill="var(--warning)" font-size="8.5" font-family="IBM Plex Mono, monospace">WIREFRAME DEFICIT</text>
+            <rect x="24" y="40" width="76" height="62" rx="3" fill="var(--background)" stroke="var(--outline)"/>
+            <rect x="34" y="82" width="56" height="12" rx="2" fill="var(--warning)" opacity="0.4"/>
+            <text x="62" y="91" text-anchor="middle" fill="var(--on-surface)" font-size="6.5" font-family="IBM Plex Mono, monospace">SMALL BTN</text>
+            <rect x="118" y="40" width="84" height="62" rx="3" fill="var(--background)" stroke="var(--outline)"/>
+            <rect x="128" y="84" width="64" height="12" rx="2" fill="var(--error)" opacity="0.5"/>
+            <text x="160" y="93" text-anchor="middle" fill="var(--on-surface)" font-size="6.5" font-family="IBM Plex Mono, monospace">SCAN OCCLUDED</text>
+
+            <rect x="242" y="10" width="210" height="110" rx="4" fill="var(--surface-container-low)" stroke="var(--primary)"/>
+            <text x="347" y="28" text-anchor="middle" fill="var(--primary)" font-size="8.5" font-family="IBM Plex Mono, monospace">HIGH-FI SOLUTION</text>
+            <rect x="258" y="40" width="76" height="62" rx="3" fill="var(--primary-container)" stroke="var(--primary)"/>
+            <text x="296" y="74" text-anchor="middle" fill="var(--primary)" font-size="7" font-family="IBM Plex Mono, monospace">FULL-CARD HIT</text>
+            <rect x="352" y="40" width="84" height="62" rx="3" fill="var(--background)" stroke="var(--primary)"/>
+            <rect x="386" y="45" width="44" height="12" rx="2" fill="var(--primary)"/>
+            <text x="408" y="54" text-anchor="middle" fill="var(--on-primary)" font-size="6.5" font-family="IBM Plex Mono, monospace">TOP SCAN</text>
+          </svg>
+        </div>
+        <figcaption class="figure-caption">
+          Side-by-side Usability Comparison showing early wireframes vs. final high-fidelity mockups for Stand-By, Home Hub, and Scanner screens.
+        </figcaption>
+      </figure>
+    </section>
+
+    <!-- SECTION 8: KEY UX TAKEAWAYS & ACADEMIC REFLECTION -->
+    <section class="case-section reveal" id="takeaways" aria-labelledby="sec8-title">
+      <div class="section-header">
+        <span class="section-index">08 / Key UX Takeaways &amp; Academic Reflection</span>
+        <h2 class="section-title" id="sec8-title">Hardware context and inclusive edge cases define successful public-space UI</h2>
+        <p class="section-intro">
+          Designing Nexus Multiversal Crossroad demonstrated that speculative sci-fi aesthetics only succeed when subordinated to standing ergonomics, hardware alignment, and neurodivergent accessibility.
+        </p>
+      </div>
+
+      <div class="card-grid">
+        <article class="panel">
+          <span class="badge badge-cyan">01 · Hardware Context</span>
+          <h3 class="panel-title" style="margin-top:var(--space-sm);">Hardware Context Governs Interface Choice</h3>
+          <p class="td-muted" style="margin:0;">
+            Designing for standing users under artificial terminal lighting required strict adherence to dark-mode visual comfort, high-contrast typography, and generous touch targets.
+          </p>
+        </article>
+        <article class="panel">
+          <span class="badge badge-sage">02 · System Cohesion</span>
+          <h3 class="panel-title" style="margin-top:var(--space-sm);">Atomic Component Scaling</h3>
+          <p class="td-muted" style="margin:0;">
+            Establishing an atomic design system early in Figma allowed our student team to maintain visual consistency across all five core user flows without design drift.
+          </p>
+        </article>
+        <article class="panel">
+          <span class="badge badge-amber">03 · Universal Design</span>
+          <h3 class="panel-title" style="margin-top:var(--space-sm);">Designing for Edge Cases Elevates Universal UX</h3>
+          <p class="td-muted" style="margin:0;">
+            Building explicit accommodations for neurodivergent travelers—such as sensory-friendly color palettes and icon-supported text labels—resulted in a cleaner, lower-anxiety booking experience for all multiversal passengers.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="case-footer">
+      <div>
+        <span class="data-label">Attribution &amp; Source Material</span>
+        <p style="margin:var(--space-xs) 0 0 0;">
+          Synthesized from the university course case study <em>Nexus Multiversal Crossroad — Self-Service Airport Kiosk UX Case Study</em> (source: <code>nexus-ux-case-study-v3.md</code>), authored by 6 UX Design students.
+        </p>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const SWATCH_DATA = {
+      'deep-space': {
+        name: `Deep Space (Primary Base) — #0A2626`,
+        desc: `Deep teal dark-mode base eliminating ambient light reflection and eye fatigue across high-glare terminal glass.`,
+        contrast: `Neutron Star (#E3E3E3) on #0A2626: 12.2:1 (WCAG AAA)`
+      },
+      'deep-space-2': {
+        name: `Deep Space 2 (Surface L2) — #104040`,
+        desc: `Secondary container fill establishing clear visual hierarchy for interactive cards, tables, and booking modules.`,
+        contrast: `Neutron Star (#E3E3E3) on #104040: 8.7:1 (WCAG AAA)`
+      },
+      'deep-space-3': {
+        name: `Deep Space 3 (Surface L3) — #3C8080`,
+        desc: `Subtle active surface highlight and structural HUD border for focused input fields, schematics, and selected tabs.`,
+        contrast: `Structural border & active divider tone (3.4:1 against #0A2626)`
+      },
+      'portal-glow': {
+        name: `Portal Glow (Primary Accent) — #5ECCCC`,
+        desc: `High-contrast neon cyan for primary action buttons, active step milestones, focus rings, and focal points.`,
+        contrast: `#5ECCCC on #0A2626: 8.3:1 · Dark teal text on #5ECCCC: 9.2:1`
+      },
+      'portal-glow-2': {
+        name: `Portal Glow 2 (Soft Accent) — rgba(94, 204, 204, 0.15)`,
+        desc: `Low-opacity hover and focus fill providing unmistakable touch feedback without harsh visual clutter.`,
+        contrast: `Preserves > 8.5:1 text contrast on Deep Space containers`
+      },
+      'neutron-star': {
+        name: `Neutron Star (Typography) — #E3E3E3`,
+        desc: `Calibrated off-white text color preventing harsh optical haloing and astigmatism flare on dark kiosk displays.`,
+        contrast: `Primary readable ink across all Deep Space surfaces`
+      },
+      'solar-flare': {
+        name: `Solar Flare (Warning/Status) — #CCA95E`,
+        desc: `Warm amber warning tone reserved for ride delays, quantum fluctuations, and urgent terminal status alerts.`,
+        contrast: `#CCA95E on #0A2626: 6.8:1 (WCAG AA/AAA)`
+      }
+    };
+
+    const kioskState = {
+      step: 0,
+      dimension: `Earth (Standard)`,
+      language: `English`,
+      currency: `Credits`,
+      hubChoice: `Buy Ticket`,
+      selectedRoute: `14:35 · Platform 04`,
+      wheelchair: false,
+      visual: false,
+      hearing: false,
+      animalType: `Assistance Animal`,
+      paymentMethod: `Chronocurrency`,
+      counter: 1
+    };
+
+    function selectSwatch(key, btnEl) {
+      const data = SWATCH_DATA[key];
+      if (!data) return;
+
+      const cards = document.querySelectorAll('.swatch-card');
+      cards.forEach(function(card) { card.classList.remove('is-active'); });
+      if (btnEl) btnEl.classList.add('is-active');
+
+      const badge = document.getElementById('active-swatch-badge');
+      const nameEl = document.getElementById('swatch-detail-name');
+      const descEl = document.getElementById('swatch-detail-desc');
+      const contrastEl = document.getElementById('swatch-detail-contrast');
+
+      if (badge) badge.textContent = `Selected: ${data.name}`;
+      if (nameEl) nameEl.textContent = data.name;
+      if (descEl) descEl.textContent = data.desc;
+      if (contrastEl) contrastEl.textContent = data.contrast;
+    }
+
+    function setPalettePreview(mode) {
+      const stage = document.getElementById('palette-preview-stage');
+      const btnFinal = document.getElementById('btn-final-palette');
+      const btnScrap = document.getElementById('btn-scrapped-palette');
+      const kicker = document.getElementById('stage-kicker');
+      const h1 = document.getElementById('stage-h1');
+      const body = document.getElementById('stage-body');
+      const status = document.getElementById('stage-status');
+
+      if (!stage) return;
+
+      if (mode === 'scrapped') {
+        stage.classList.remove('is-final');
+        stage.classList.add('is-scrapped');
+        if (btnFinal) btnFinal.classList.remove('is-active');
+        if (btnScrap) btnScrap.classList.add('is-active');
+        if (kicker) kicker.textContent = `SCRAPPED MOODBOARD · BRIGHT CANVAS & NEON GRADIENT`;
+        if (h1) {
+          h1.style.fontFamily = `var(--font-label)`;
+          h1.style.letterSpacing = `0.18em`;
+        }
+        if (body) {
+          body.textContent = `Bright white surfaces amplified overhead terminal reflections, while experimental display faces suffered kerning collapse beyond 50 cm.`;
+        }
+        if (status) status.style.color = `var(--scrap-accent)`;
+      } else {
+        stage.classList.remove('is-scrapped');
+        stage.classList.add('is-final');
+        if (btnScrap) btnScrap.classList.remove('is-active');
+        if (btnFinal) btnFinal.classList.add('is-active');
+        if (kicker) kicker.textContent = `FINAL SYSTEM · LOW-GLARE DARK MODE`;
+        if (h1) {
+          h1.style.fontFamily = `var(--font-headline)`;
+          h1.style.letterSpacing = `var(--heading-tracking)`;
+        }
+        if (body) {
+          body.textContent = `Chakra Petch 1.0rem / 1.60rem maintains crisp vertical tabular alignment under overhead terminal fixtures at 50–70 cm standing distance.`;
+        }
+        if (status) status.style.color = `var(--primary)`;
+      }
+    }
+
+    function applyNabuPreset() {
+      kioskState.dimension = `Kibrāt, Neo-Babylon`;
+      kioskState.language = `Akkadian`;
+      kioskState.currency = `Shekel`;
+      kioskState.visual = true;
+      kioskState.step = 1;
+      updateConfigPill();
+      setKioskStep(1);
+      const fb = document.getElementById('nabu-preset-feedback');
+      if (fb) {
+        fb.textContent = `Applied: Kibrāt, Neo-Babylon · Akkadian localization · Shekel pricing (loaded into Step 01 below).`;
+        fb.style.color = `var(--primary)`;
+      }
+    }
+
+    function updateConfigPill() {
+      const pill = document.getElementById('kiosk-config-pill');
+      if (pill) {
+        pill.textContent = `Origin: ${kioskState.dimension} · ${kioskState.language} · ${kioskState.currency}`;
+      }
+    }
+
+    function setKioskStep(stepIndex) {
+      kioskState.step = stepIndex;
+      for (let i = 0; i <= 5; i++) {
+        const tab = document.getElementById(`step-tab-${i}`);
+        if (tab) {
+          if (i === stepIndex) tab.classList.add('is-active');
+          else tab.classList.remove('is-active');
+        }
+      }
+      renderKioskStep();
+    }
+
+    function setDimension(dim, lang, curr) {
+      kioskState.dimension = dim;
+      kioskState.language = lang;
+      kioskState.currency = curr;
+      updateConfigPill();
+      renderKioskStep();
+    }
+
+    function selectHubOption(choice) {
+      kioskState.hubChoice = choice;
+      renderKioskStep();
+    }
+
+    function selectRoute(routeStr) {
+      kioskState.selectedRoute = routeStr;
+      renderKioskStep();
+    }
+
+    function toggleAssist(field) {
+      kioskState[field] = !kioskState[field];
+      renderKioskStep();
+    }
+
+    function setPayment(method) {
+      kioskState.paymentMethod = method;
+      renderKioskStep();
+    }
+
+    function triggerScramble() {
+      const el = document.getElementById('scramble-label');
+      if (!el) return;
+      const chars = `NEXUS0148#$%`;
+      const target = `TRANSLATING MULTIVERSAL TELEMETRY…`;
+      let frame = 0;
+      const timer = setInterval(function() {
+        frame++;
+        let out = ``;
+        for (let i = 0; i < target.length; i++) {
+          if (i < frame * 2) out += target[i];
+          else out += chars[Math.floor(Math.random() * chars.length)];
+        }
+        el.textContent = out;
+        if (frame * 2 >= target.length) {
+          clearInterval(timer);
+          el.textContent = `READY · TOUCH HEXAGON TO BEGIN`;
+        }
+      }, 35);
+    }
+
+    function renderKioskStep() {
+      const screen = document.getElementById('kiosk-screen-body');
+      if (!screen) return;
+
+      const step = kioskState.step;
+
+      if (step === 0) {
+        screen.innerHTML = `
+          <div class="kiosk-topbar">
+            <span class="data-label">Screen 00 · Stand-By Mode</span>
+            <span class="badge badge-amber">Quantum Alert: Sector 7 Delay +4m</span>
+          </div>
+          <div style="display:grid;justify-items:center;text-align:center;gap:var(--space-md);padding:var(--space-md) 0;">
+            <button type="button" class="hex-badge" style="width:92px;height:80px;cursor:pointer;" onclick="setKioskStep(1)" aria-label="Touch hexagon to enter Step 01">
+              START
+            </button>
+            <div style="display:grid;gap:var(--space-xs);">
+              <span class="td-strong" style="font-family:var(--font-headline);font-size:1.25rem;">TOUCH ANYWHERE TO START</span>
+              <span class="td-mono" id="scramble-label">ERIKTE-INSPIRED SCRAMBLE READY</span>
+            </div>
+            <button type="button" class="btn" onclick="triggerScramble()">Preview Text Scramble Effect</button>
+          </div>
+        `;
+      } else if (step === 1) {
+        screen.innerHTML = `
+          <div class="kiosk-topbar">
+            <span class="data-label">Screen 01 · Orbital Dimension &amp; Language Setup</span>
+            <button type="button" class="btn btn-primary" onclick="setKioskStep(2)">Continue to Home Hub</button>
+          </div>
+          <p class="td-muted" style="margin:0;">Select an orbital departure dimension to auto-configure localized text and currency pricing:</p>
+          <div class="hub-cards">
+            <button type="button" class="hub-tile ${kioskState.dimension === 'Earth (Standard)' ? 'is-selected' : ''}" onclick="setDimension('Earth (Standard)', 'English', 'Credits')">
+              <span class="data-label">Planet 01</span>
+              <span class="td-strong">Earth (Standard)</span>
+              <span class="td-mono">English · Credits</span>
+            </button>
+            <button type="button" class="hub-tile ${kioskState.dimension === 'Kibrāt, Neo-Babylon' ? 'is-selected' : ''}" onclick="setDimension('Kibrāt, Neo-Babylon', 'Akkadian', 'Shekel')">
+              <span class="data-label">Planet 02 · Nabu's Origin</span>
+              <span class="td-strong">Kibrāt, Neo-Babylon</span>
+              <span class="td-mono">Akkadian · Shekel</span>
+            </button>
+            <button type="button" class="hub-tile ${kioskState.dimension === 'Astranova Prime' ? 'is-selected' : ''}" onclick="setDimension('Astranova Prime', 'Interlingua', 'Chronocurrency')">
+              <span class="data-label">Planet 03</span>
+              <span class="td-strong">Astranova Prime</span>
+              <span class="td-mono">Interlingua · Chrono</span>
+            </button>
+          </div>
+        `;
+      } else if (step === 2) {
+        const options = [`Buy Ticket`, `Check-in`, `Rides Info`, `Assistance & FAQs`, `Map & Directions`];
+        let cardsHtml = ``;
+        options.forEach(function(opt) {
+          const sel = kioskState.hubChoice === opt ? `is-selected` : ``;
+          cardsHtml += `
+            <button type="button" class="hub-tile ${sel}" onclick="selectHubOption('${opt}')">
+              <span class="data-label">Full-Card Target</span>
+              <span class="td-strong">${opt}</span>
+            </button>
+          `;
+        });
+        screen.innerHTML = `
+          <div class="kiosk-topbar">
+            <span class="data-label">Screen 02 · Home Hub (Fitts's Law Full-Card Targets)</span>
+            <button type="button" class="btn btn-primary" onclick="setKioskStep(3)">Proceed: ${kioskState.hubChoice}</button>
+          </div>
+          <div class="hub-cards">${cardsHtml}</div>
+          <span class="td-muted" style="font-size:0.9rem;">Selected destination module: <strong style="color:var(--primary);">${kioskState.hubChoice}</strong> — entire card surfaces respond to touch.</span>
+        `;
+      } else if (step === 3) {
+        screen.innerHTML = `
+          <div class="kiosk-topbar">
+            <span class="data-label">Screen 03 · Ride Search &amp; Tabular Schedule</span>
+            <button type="button" class="btn btn-primary" onclick="setKioskStep(4)">Confirm Route</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Departure</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Fare (${kioskState.currency})</th>
+                  <th>Select</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="td-mono">14:35 · Platform 04</td>
+                  <td>22 min</td>
+                  <td><span class="badge badge-sage">On Time</span></td>
+                  <td class="td-mono">42</td>
+                  <td><button type="button" class="btn ${kioskState.selectedRoute === '14:35 · Platform 04' ? 'is-active' : ''}" onclick="selectRoute('14:35 · Platform 04')">Select</button></td>
+                </tr>
+                <tr>
+                  <td class="td-mono">15:10 · Platform 02</td>
+                  <td>25 min</td>
+                  <td><span class="badge badge-amber">Quantum Delay +4m</span></td>
+                  <td class="td-mono">38</td>
+                  <td><button type="button" class="btn ${kioskState.selectedRoute === '15:10 · Platform 02' ? 'is-active' : ''}" onclick="selectRoute('15:10 · Platform 02')">Select</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else if (step === 4) {
+        screen.innerHTML = `
+          <div class="kiosk-topbar">
+            <span class="data-label">Screen 04 · Passenger Details, Luggage &amp; Special Assistance</span>
+            <button type="button" class="btn btn-primary" onclick="setKioskStep(5)">Continue to Checkout</button>
+          </div>
+          <div class="grid-2">
+            <div class="panel-recessed" style="padding:var(--space-md);display:grid;gap:var(--space-sm);">
+              <span class="data-label">Special Assistance Checkboxes</span>
+              <label class="check-pill">
+                <input type="checkbox" ${kioskState.wheelchair ? 'checked' : ''} onchange="toggleAssist('wheelchair')">
+                <span>Wheelchair user</span>
+              </label>
+              <label class="check-pill">
+                <input type="checkbox" ${kioskState.visual ? 'checked' : ''} onchange="toggleAssist('visual')">
+                <span>Visual impairment</span>
+              </label>
+              <label class="check-pill">
+                <input type="checkbox" ${kioskState.hearing ? 'checked' : ''} onchange="toggleAssist('hearing')">
+                <span>Hearing impairment</span>
+              </label>
+            </div>
+            <div class="panel-recessed" style="padding:var(--space-md);display:grid;gap:var(--space-sm);">
+              <span class="data-label">Baggage &amp; Animal Categorization</span>
+              <div style="font-size:0.9rem;color:var(--on-surface-variant);">
+                Personal: 40×20×25 cm · Carry-on: 55×40×20 cm · Checked: 80×120×120 cm (max 10 qM☉)
+              </div>
+              <div class="control-row">
+                <button type="button" class="btn ${kioskState.animalType === 'Assistance Animal' ? 'is-active' : ''}" onclick="kioskState.animalType='Assistance Animal';renderKioskStep();">Assistance Animal</button>
+                <button type="button" class="btn ${kioskState.animalType === 'Pet Companion' ? 'is-active' : ''}" onclick="kioskState.animalType='Pet Companion';renderKioskStep();">Pet Companion</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        screen.innerHTML = `
+          <div class="kiosk-topbar">
+            <span class="data-label">Screen 05 · Payment &amp; Top-Right Optical Scanner</span>
+            <span class="badge badge-cyan">Scan Ticket (Top-Right Clear Zone)</span>
+          </div>
+          <div class="grid-2">
+            <div class="panel-recessed" style="padding:var(--space-md);display:grid;gap:var(--space-sm);">
+              <span class="data-label">Multi-Currency Payment Method</span>
+              <div class="control-row">
+                <button type="button" class="btn ${kioskState.paymentMethod === 'Credit Card' ? 'is-active' : ''}" onclick="setPayment('Credit Card')">Credit Card</button>
+                <button type="button" class="btn ${kioskState.paymentMethod === 'Chronocurrency' ? 'is-active' : ''}" onclick="setPayment('Chronocurrency')">Chronocurrency</button>
+                <button type="button" class="btn ${kioskState.paymentMethod === 'Lapypay' ? 'is-active' : ''}" onclick="setPayment('Lapypay')">Lapypay</button>
+              </div>
+            </div>
+            <div class="chamfer-box">
+              <span class="data-label">Issued Boarding Pass</span>
+              <div style="margin-top:var(--space-xs);font-family:var(--font-headline);font-size:1.05rem;">
+                ${kioskState.dimension} · ${kioskState.selectedRoute}
+              </div>
+              <div class="td-mono" style="margin-top:var(--space-xs);">
+                Paid via ${kioskState.paymentMethod} (${kioskState.currency}) · ${kioskState.animalType}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function filterAtomic(level, btnEl) {
+      const parent = btnEl ? btnEl.parentElement : null;
+      if (parent) {
+        const btns = parent.querySelectorAll('.btn');
+        btns.forEach(function(b) { b.classList.remove('is-active'); });
+        btnEl.classList.add('is-active');
+      }
+      const cards = document.querySelectorAll('#atomic-specimens .specimen-card');
+      cards.forEach(function(card) {
+        if (level === 'all' || card.dataset.level === level) {
+          card.style.display = 'grid';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function stepCounter(delta) {
+      kioskState.counter = Math.max(0, Math.min(5, kioskState.counter + delta));
+      const el = document.getElementById('atomic-counter');
+      if (el) el.textContent = String(kioskState.counter);
+    }
+
+    function setIterationMode(mode) {
+      const grid = document.getElementById('iteration-comparison-grid');
+      const btnHifi = document.getElementById('btn-mode-hifi');
+      const btnWire = document.getElementById('btn-mode-wire');
+      if (!grid) return;
+
+      if (mode === 'wireframe') {
+        if (btnHifi) btnHifi.classList.remove('is-active');
+        if (btnWire) btnWire.classList.add('is-active');
+        grid.innerHTML = `
+          <div class="occlusion-box">
+            <div class="hardware-bar">
+              <span>Home Hub · Early Wireframe</span>
+              <span class="badge badge-amber">Small Embedded Button</span>
+            </div>
+            <div class="panel-recessed" style="display:grid;gap:var(--space-sm);justify-items:center;text-align:center;">
+              <i data-lucide="ticket" style="width:28px;height:28px;color:var(--on-surface-variant);" aria-hidden="true"></i>
+              <span class="td-muted">Icon card container non-interactive</span>
+              <span class="badge badge-amber">Tiny "Open" Button Only (Slow Fitts's Acquisition)</span>
+            </div>
+          </div>
+          <div class="occlusion-box">
+            <div class="hardware-bar">
+              <span>Optical Scanner · Early Wireframe</span>
+              <span class="badge badge-amber">Arm Occlusion Risk</span>
+            </div>
+            <div class="panel-recessed" style="display:grid;gap:var(--space-sm);">
+              <span class="data-label">Top Monitor Edge (Optical Lens Mounted Above)</span>
+              <div style="padding:var(--space-md);border:1px dashed var(--outline);text-align:center;color:var(--on-surface-variant);">Virtual On-Screen Keyboard</div>
+              <div style="display:flex;justify-content:center;">
+                <span class="badge badge-amber">Scan Ticket Placed Below Keyboard — Arm Blocks Lens</span>
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        if (btnWire) btnWire.classList.remove('is-active');
+        if (btnHifi) btnHifi.classList.add('is-active');
+        grid.innerHTML = `
+          <div class="occlusion-box">
+            <div class="hardware-bar">
+              <span>Home Hub · High-Fi Solution</span>
+              <span class="badge badge-sage">Fitts's Law Compliant</span>
+            </div>
+            <button type="button" class="hub-tile is-selected" style="width:100%;min-height:112px;justify-items:center;text-align:center;" onclick="setKioskStep(2)">
+              <i data-lucide="ticket" style="width:28px;height:28px;color:var(--primary);" aria-hidden="true"></i>
+              <span class="td-strong">Entire Card Surface Touchable</span>
+              <span class="td-muted" style="font-size:0.86rem;">Expanded hit area speeds standing selection</span>
+            </button>
+          </div>
+          <div class="occlusion-box">
+            <div class="hardware-bar">
+              <span>Optical Scanner · High-Fi Solution</span>
+              <span class="badge badge-sage">Zero Hand Occlusion</span>
+            </div>
+            <div class="panel-recessed" style="display:grid;gap:var(--space-sm);">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="data-label">Top-Mounted Lens Clear</span>
+                <span class="badge badge-cyan">Scan Ticket (Top-Right)</span>
+              </div>
+              <div style="padding:var(--space-md);border:1px solid var(--outline);text-align:center;color:var(--on-surface-variant);">Virtual On-Screen Keyboard Below</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function updateScrollProgress() {
+      const fill = document.getElementById('scroll-progress');
+      if (!fill) return;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100)) : 0;
+      fill.style.width = `${pct.toFixed(1)}%`;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      renderKioskStep();
+      setIterationMode('hifi');
+      updateScrollProgress();
+      window.addEventListener('scroll', updateScrollProgress, { passive: true });
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,2109 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="vitals">
+  <title>Agorà — Case Study UX: Applicazione Mobile di Comunità per l’Inclusione Sociale</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Palette ufficiale Agorà (9 token cromatici di progetto) */
+      --agora-viola-scuro: #3D006F;
+      --agora-viola: #8C48C3;
+      --agora-viola-chiaro: #D39EFF;
+      --agora-nero: #14002D;
+      --agora-grigio-scuro: #646464;
+      --agora-grigio: #CCCCCC;
+      --agora-grigio-chiaro: #F3F3F3;
+      --agora-bianco: #FFFFFF;
+      --agora-rosso-spento: #CC6062;
+
+      /* 2. Mappatura semantica dello stile Vitals sulla palette Agorà */
+      --background: var(--agora-bianco);
+      --surface-container-low: var(--agora-grigio-chiaro);
+      --surface-container: color-mix(in srgb, var(--agora-viola-chiaro) 24%, var(--agora-bianco));
+      --surface-container-high: color-mix(in srgb, var(--agora-viola-chiaro) 45%, var(--agora-bianco));
+
+      --on-surface: var(--agora-nero);
+      --on-surface-variant: var(--agora-grigio-scuro);
+
+      --outline: var(--agora-grigio);
+      --outline-variant: var(--agora-grigio);
+
+      --primary: var(--agora-viola);
+      --primary-dark: var(--agora-viola-scuro);
+      --on-primary: var(--agora-bianco);
+      --primary-container: var(--agora-viola-chiaro);
+      --on-primary-container: var(--agora-nero);
+      --secondary: var(--agora-viola-scuro);
+      --tertiary: var(--agora-viola-scuro);
+      --error: var(--agora-rosso-spento);
+      --on-error: var(--agora-nero);
+
+      --positive: var(--agora-viola-scuro);
+      --warning: var(--agora-viola);
+      --focus: var(--agora-viola-scuro);
+
+      /* Serie dati per grafici */
+      --data-1: var(--agora-viola-scuro);
+      --data-2: var(--agora-viola);
+      --data-3: var(--agora-viola-chiaro);
+      --data-4: var(--agora-rosso-spento);
+      --data-context: var(--agora-grigio);
+
+      /* 3. Tipografia ufficiale Agorà */
+      --font-headline: 'Outfit', sans-serif;
+      --font-body: 'Poppins', sans-serif;
+      --font-label: 'Poppins', sans-serif;
+
+      /* Scala tipografica Narrative */
+      --display-size: clamp(2.35rem, 1.4rem + 3.6vw, 4rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.4rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Raggi e trattamenti Vitals */
+      --rounded: 0.625rem;
+      --rounded-lg: 0.875rem;
+      --rounded-full: 9999px;
+      --top-bar: 6px solid var(--primary-dark);
+      --status-bar-width: 4px;
+      --card-border: 1px solid var(--outline-variant);
+      --card-lift: 0 2px 6px color-mix(in srgb, var(--on-surface) 6%, transparent),
+                   0 10px 24px color-mix(in srgb, var(--on-surface) 6%, transparent);
+
+      /* Spaziatura (base 4pt) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset obbligatorio */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      color: var(--on-surface);
+      background: var(--background);
+      border-top: var(--top-bar);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.015em;
+      line-height: 1.12;
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    a {
+      color: var(--primary-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 500;
+    }
+    a:hover { color: var(--primary); text-decoration-thickness: 2px; }
+
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Band / Sezioni alternate (chiaro / lavaggio neutro #F3F3F3) */
+    .band {
+      padding-block: var(--space-2xl);
+    }
+    .band-wash {
+      background: var(--surface-container-low);
+      border-top: var(--card-border);
+      border-bottom: var(--card-border);
+    }
+    .band-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-inline: var(--space-lg);
+    }
+
+    /* Hero & Masthead */
+    .masthead {
+      background: var(--background);
+      padding-block: var(--space-lg) var(--space-2xl);
+      border-bottom: var(--card-border);
+    }
+    .brand-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--card-border);
+      margin-bottom: var(--space-xl);
+    }
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .brand-name {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+      letter-spacing: -0.02em;
+    }
+    .brand-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      padding-left: var(--space-sm);
+      border-left: 2px solid var(--outline);
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .jump-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .jump-nav a:hover {
+      background: var(--surface-container-low);
+      color: var(--primary-dark);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary-dark);
+      margin-bottom: var(--space-sm);
+    }
+
+    .hero-title {
+      font-size: var(--display-size);
+      font-weight: 800;
+      color: var(--on-surface);
+      margin-bottom: var(--space-md);
+    }
+    .hero-tagline {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: var(--space-md);
+    }
+    .lede {
+      font-size: 1.08rem;
+      line-height: 1.62;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+    }
+
+    /* Scheda attributi progetto */
+    .project-meta-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary-dark);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .meta-list {
+      display: grid;
+      gap: var(--space-md);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .meta-item:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .meta-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .meta-value {
+      font-weight: 600;
+      color: var(--on-surface);
+      font-size: 0.95rem;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-xl);
+    }
+    .status-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: var(--status-bar-width) solid var(--primary);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .status-card[data-status="brand"] { border-left-color: var(--primary-dark); }
+    .status-card[data-status="alert"] { border-left-color: var(--error); }
+    .status-card[data-status="soft"]  { border-left-color: var(--primary-container); }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: clamp(2rem, 1.6rem + 1.4vw, 2.75rem);
+      line-height: 1.05;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      margin-block: var(--space-xs);
+    }
+    .status-card[data-status="alert"] .kpi-value { color: var(--on-surface); }
+    .kpi-caption {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    /* Intestazioni di sezione */
+    .section-head {
+      margin-bottom: var(--space-xl);
+    }
+    .section-title {
+      font-size: var(--headline-size);
+      font-weight: 800;
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Griglie adattive */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .panel {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-wash {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+
+    /* Chip e badge */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      padding: 4px var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      line-height: 1.3;
+    }
+    .chip-dark {
+      background: var(--primary-dark);
+      color: var(--on-primary);
+    }
+    .chip-alert {
+      background: color-mix(in srgb, var(--error) 18%, var(--background));
+      color: var(--on-surface);
+      border: 1px solid var(--error);
+    }
+    .chip-neutral {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline);
+    }
+
+    /* Competitor Analysis Table & Cards */
+    .competitor-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded-full);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .pill-btn:hover {
+      background: var(--surface-container);
+    }
+    .pill-btn[aria-pressed="true"],
+    .pill-btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+    table.data-table th {
+      background: var(--surface-container-low);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      padding: var(--space-md);
+      border-bottom: 2px solid var(--outline);
+    }
+    table.data-table td {
+      padding: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.data-table tr:last-child td { border-bottom: 0; }
+    table.data-table tr.is-highlighted {
+      background: var(--surface-container);
+    }
+    table.data-table tr.is-agora {
+      background: color-mix(in srgb, var(--primary-container) 28%, var(--background));
+    }
+
+    /* Survey Explorer */
+    .survey-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .chart-box {
+      position: relative;
+      min-height: 310px;
+      height: 310px;
+      width: 100%;
+      margin-top: var(--space-md);
+    }
+    .stat-row-list {
+      display: grid;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border-left: 3px solid var(--primary);
+    }
+    .stat-row.is-alert { border-left-color: var(--error); }
+    .stat-num {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--primary-dark);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Card Sorting Explorer */
+    .category-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .cat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .cat-btn:hover { background: var(--surface-container); }
+    .cat-btn.active {
+      background: var(--primary-dark);
+      color: var(--on-primary);
+      border-color: var(--primary-dark);
+    }
+
+    .cards-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .activity-card-chip {
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    /* Evoluzione IA Toggle */
+    .ia-compare {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    .ia-box {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      border-top: 4px solid var(--outline);
+    }
+    .ia-box.is-final {
+      border-top-color: var(--primary);
+      box-shadow: var(--card-lift);
+    }
+    .wireframe-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+      padding: var(--space-sm);
+      background: var(--surface-container-low);
+      border-radius: var(--rounded);
+      border: 1px dashed var(--outline);
+    }
+    .wireframe-bar.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-style: solid;
+      border-color: var(--primary);
+    }
+    .wf-tab {
+      text-align: center;
+      padding: var(--space-xs);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      color: var(--on-surface-variant);
+    }
+    .wf-tab.is-active {
+      background: var(--primary-dark);
+      color: var(--on-primary);
+      border-color: var(--primary-dark);
+    }
+    .wf-tab.is-issue {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 14%, var(--background));
+      color: var(--on-surface);
+    }
+
+    /* Design System Swatches & Type Sandbox */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .swatch-btn {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      background: var(--background);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .swatch-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--card-lift);
+    }
+    .swatch-btn.active {
+      box-shadow: 0 0 0 3px var(--primary-dark);
+    }
+    .swatch-color {
+      height: 68px;
+      width: 100%;
+      border-bottom: var(--card-border);
+    }
+    .swatch-meta {
+      padding: var(--space-sm) var(--space-md);
+    }
+    .swatch-name {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+    .swatch-hex {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+
+    .font-control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 220px;
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    /* Prototype Interactive Simulator */
+    .proto-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 390px);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .task-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .task-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      width: 100%;
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--background);
+      border: var(--card-border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .task-btn:hover { background: var(--surface-container); }
+    .task-btn.active {
+      background: var(--surface-container);
+      border-left-color: var(--primary-dark);
+    }
+
+    /* Mobile Phone Frame */
+    .phone-frame {
+      background: var(--background);
+      border: 3px solid var(--on-surface);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: var(--card-lift);
+      display: flex;
+      flex-direction: column;
+      min-height: 620px;
+      max-width: 390px;
+      width: 100%;
+      margin-inline: auto;
+    }
+    .phone-topbar {
+      background: var(--primary-dark);
+      color: var(--on-primary);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .phone-topbar-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--on-primary);
+    }
+    .phone-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+      padding: 4px 10px;
+      background: color-mix(in srgb, var(--on-primary) 14%, transparent);
+      color: var(--on-primary);
+      border: 1px solid color-mix(in srgb, var(--on-primary) 35%, transparent);
+      border-radius: var(--rounded);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .phone-icon-btn:hover {
+      background: color-mix(in srgb, var(--on-primary) 24%, transparent);
+    }
+
+    .phone-body {
+      flex: 1;
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      font-size: var(--sim-font-size, 15px);
+    }
+    .phone-event-card {
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .placeholder-media {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: var(--surface-container-low);
+      border-bottom: 1px solid var(--outline);
+    }
+    .phone-card-content {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .phone-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border: 0;
+      border-radius: var(--rounded);
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 600;
+      font-size: 0.92em;
+      cursor: pointer;
+    }
+    .phone-cta:hover { background: var(--primary-dark); }
+    .phone-cta.is-cancel {
+      background: color-mix(in srgb, var(--error) 18%, var(--background));
+      color: var(--on-surface);
+      border: 1px solid var(--error);
+    }
+    .phone-cta-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      border: 1px solid var(--primary-dark);
+      border-radius: var(--rounded);
+      background: var(--background);
+      color: var(--primary-dark);
+      font-weight: 600;
+      font-size: 0.88em;
+      cursor: pointer;
+    }
+    .phone-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      background: var(--background);
+      border-top: 2px solid var(--outline);
+    }
+    .phone-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 56px;
+      padding: var(--space-xs);
+      border: 0;
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .phone-nav-btn.active {
+      color: var(--primary-dark);
+      background: color-mix(in srgb, var(--primary-container) 35%, var(--background));
+      box-shadow: inset 0 3px 0 var(--primary-dark);
+    }
+
+    .inline-notice {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border-left: 4px solid var(--primary-dark);
+      background: var(--surface-container);
+      color: var(--on-surface);
+      font-size: 0.88em;
+    }
+    .inline-notice.is-alert {
+      border-left-color: var(--error);
+      background: color-mix(in srgb, var(--error) 14%, var(--background));
+    }
+
+    /* Riflessioni editoriali */
+    .reflection-card {
+      background: var(--background);
+      border: var(--card-border);
+      border-left: 5px solid var(--primary-dark);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xl);
+    }
+    .reflection-title {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: var(--space-md);
+    }
+
+    /* Footer */
+    .site-footer {
+      background: var(--primary-dark);
+      color: var(--on-primary);
+      padding-block: var(--space-xl);
+    }
+    .site-footer p {
+      color: color-mix(in srgb, var(--on-primary) 88%, transparent);
+      font-size: 0.9rem;
+    }
+
+    /* Animazioni di entrata */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .hero-grid, .survey-shell, .proto-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .band { padding-block: var(--space-xl); }
+      .band-inner { padding-inline: var(--space-md); }
+      .masthead { padding-block: var(--space-md) var(--space-xl); }
+      .reflection-card { padding: var(--space-lg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MASTHEAD & HERO -->
+  <header class="masthead">
+    <div class="band-inner">
+      <div class="brand-bar">
+        <div class="brand-lockup">
+          <!-- Logo anfiteatro stilizzato di Agorà -->
+          <svg width="42" height="42" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <rect width="48" height="48" rx="12" fill="var(--agora-viola-scuro)"/>
+            <path d="M10 31C10 23.268 16.268 17 24 17C31.732 17 38 23.268 38 31" stroke="var(--agora-viola-chiaro)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M15 31C15 26.029 19.029 22 24 22C28.971 22 33 26.029 33 31" stroke="var(--agora-viola)" stroke-width="3" stroke-linecap="round"/>
+            <path d="M20 31C20 28.791 21.791 27 24 27C26.209 27 28 28.791 28 31" stroke="var(--agora-bianco)" stroke-width="3" stroke-linecap="round"/>
+            <line x1="8" y1="34" x2="40" y2="34" stroke="var(--agora-bianco)" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <span class="brand-name">Agorà</span>
+          <span class="brand-tag">UX Design Case Study</span>
+        </div>
+
+        <nav class="jump-nav" aria-label="Navigazione delle sezioni">
+          <a href="#problema">Problema e Competitor</a>
+          <a href="#ricerca">Ricerca (N = 94)</a>
+          <a href="#architettura">Architettura</a>
+          <a href="#design-system">Design System</a>
+          <a href="#prototipo">Test e Prototipo</a>
+          <a href="#riflessioni">Riflessioni</a>
+        </nav>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <span class="kicker">Applicazione mobile di comunità per l’inclusione sociale</span>
+          <h1 class="hero-title">Tutti gli eventi del tuo Comune a portata di mano</h1>
+          <p class="hero-tagline">Progettare contro la solitudine della terza età abbattendo barriere digitali, burocratiche e fisiche</p>
+          <p class="lede">
+            Agorà nasce come progetto universitario per colmare il divario tra il tempo libero disponibile degli over 65 e l’accesso reale alle iniziative di quartiere. Un’app gratuita pensata insieme ad anziani e caregiver, che integra accessibilità, consultazione senza registrazione e prenotazione di navette comunali.
+          </p>
+        </div>
+
+        <aside class="project-meta-card" aria-label="Scheda sintetica del progetto">
+          <ul class="meta-list">
+            <li class="meta-item">
+              <span class="meta-label">Contesto</span>
+              <span class="meta-value">Progetto universitario</span>
+            </li>
+            <li class="meta-item">
+              <span class="meta-label">Team di progetto</span>
+              <span class="meta-value">3 studenti</span>
+            </li>
+            <li class="meta-item">
+              <span class="meta-label">Piattaforma target</span>
+              <span class="meta-value">Applicazione Mobile (iOS / Android)</span>
+            </li>
+            <li class="meta-item">
+              <span class="meta-label">Deliverable</span>
+              <span class="meta-value">Prototipo ad alta fedeltà in Figma · UX Design Report</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="status-card" data-status="brand">
+          <span class="meta-label">Survey quantitativa</span>
+          <div class="kpi-value">N = 94</div>
+          <p class="kpi-caption">66 caregiver (70,2%) e 28 utenti diretti over 65 (29,8%) coinvolti nella fase esplorativa.</p>
+        </div>
+        <div class="status-card" data-status="alert">
+          <span class="meta-label">Barriera di mobilità e socialità</span>
+          <div class="kpi-value">36,2%</div>
+          <p class="kpi-caption">Non partecipa mai ad eventi organizzati; il 31,7% dipende da terzi per gli spostamenti.</p>
+        </div>
+        <div class="status-card" data-status="brand">
+          <span class="meta-label">User test finale (high-fidelity)</span>
+          <div class="kpi-value">100%</div>
+          <p class="kpi-caption">Tasso di completamento su 9 task operativi testati con 6 over 65 e 2 caregiver.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- SEZIONE 1: PROBLEMA, OBIETTIVO E COMPETITOR -->
+    <section id="problema" class="band band-wash">
+      <div class="band-inner">
+        <div class="section-head">
+          <span class="kicker">01 · Il Problema, l’Obiettivo e il Mercato Esistente</span>
+          <h2 class="section-title">L’isolamento non nasce dalla mancanza di eventi, ma dall’inaccessibilità dei canali</h2>
+          <p class="lede">
+            L’aumento dell’aspettativa di vita espone molte persone over 65 a solitudine e isolamento sociale nonostante un’ampia disponibilità di tempo libero. La scoperta delle attività locali è ancora affidata quasi interamente al passaparola, mentre le soluzioni digitali esistenti falliscono per contesto, usabilità o scopo.
+          </p>
+        </div>
+
+        <div class="two-col" style="margin-bottom: var(--space-xl);">
+          <div class="panel reveal">
+            <span class="chip chip-dark" style="margin-bottom: var(--space-sm);">La sfida progettuale</span>
+            <h3 style="margin-bottom: var(--space-sm);">Due utenti, un unico ecosistema di quartiere</h3>
+            <p>
+              Progettare per la terza età significa rivolgersi contemporaneamente all’utente diretto (over 65) e alla sua rete di supporto (caregiver familiari). L’app deve risultare rassicurante per chi ha poca dimestichezza con lo smartphone, ma rapida ed efficace per chi organizza le giornate di un familiare anziano.
+            </p>
+          </div>
+          <div class="panel reveal">
+            <span class="chip" style="margin-bottom: var(--space-sm);">L’obiettivo di Agorà</span>
+            <h3 style="margin-bottom: var(--space-sm);">Bacheca civica + logistica fisica integrata</h3>
+            <p>
+              Agorà mette al centro gli eventi comunitari del Comune e rimuove due ostacoli strutturali: l’obbligo di identificazione digitale (SPID/CIE) e l’impossibilità di raggiungere il luogo dell’evento, integrando schede di accessibilità e prenotazione di navette gratuite direttamente nella pagina dell’attività.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel reveal">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <div>
+              <h3 style="margin-bottom: 4px;">Analisi Competitor: perché le piattaforme attuali sono inadeguate</h3>
+              <p class="kpi-caption" style="margin: 0;">Seleziona una piattaforma per evidenziarne limiti progettuali e differenze rispetto ad Agorà.</p>
+            </div>
+            <div class="competitor-controls" role="group" aria-label="Filtra confronto competitor">
+              <button type="button" class="pill-btn active" onclick="highlightCompetitor('all', this)">Mostra tutti</button>
+              <button type="button" class="pill-btn" onclick="highlightCompetitor('uniguest', this)">UniGuest</button>
+              <button type="button" class="pill-btn" onclick="highlightCompetitor('seniormatch', this)">SeniorMatch</button>
+              <button type="button" class="pill-btn" onclick="highlightCompetitor('wyzr', this)">Wyzr Friends</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Piattaforma</th>
+                  <th>Posizionamento</th>
+                  <th>Limiti emersi nell’analisi</th>
+                  <th>Copertura bisogni locali</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="comp-uniguest">
+                  <td><strong>UniGuest</strong></td>
+                  <td>Contesti privati / strutture chiuse</td>
+                  <td>Accesso vincolato a comunità private o residenze; assenza di eventi pubblici di quartiere.</td>
+                  <td><span class="chip chip-alert">Contesto chiuso</span></td>
+                </tr>
+                <tr id="comp-seniormatch">
+                  <td><strong>SeniorMatch</strong></td>
+                  <td>Piattaforma di incontri (dating)</td>
+                  <td>Impostazione orientata al dating e non alla socialità civica; problemi di usabilità per utenti poco digitalizzati.</td>
+                  <td><span class="chip chip-alert">Scopo non civico</span></td>
+                </tr>
+                <tr id="comp-wyzr">
+                  <td><strong>Wyzr Friends</strong></td>
+                  <td>Social / amicizie</td>
+                  <td>Forte attrito d’interfaccia, nessuna integrazione con servizi comunali né supporto logistico agli spostamenti.</td>
+                  <td><span class="chip chip-alert">Criticità usabilità</span></td>
+                </tr>
+                <tr id="comp-agora" class="is-agora">
+                  <td><strong>Agorà (Progetto)</strong></td>
+                  <td>App civica comunale gratuita</td>
+                  <td>Accesso ospite senza SPID, bacheca cronologica con 7 categorie, schede accessibilità e prenotazione navetta gratuita.</td>
+                  <td><span class="chip chip-dark">Inclusiva &amp; Locale</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 2: RICERCA UTENTE (N=94 + INTERVISTE) -->
+    <section id="ricerca" class="band">
+      <div class="band-inner">
+        <div class="section-head">
+          <span class="kicker">02 · Percorso di Ricerca sull’Utente</span>
+          <h2 class="section-title">Il 55,3% non si sente a proprio agio con il mobile e il 42,6% rifiuta SPID e CIE</h2>
+          <p class="lede">
+            La ricerca mista ha combinato una survey quantitativa su 94 partecipanti (somministrata tramite Google Moduli e SurveyCircle con domanda di controllo) e 4 interviste qualitative di approfondimento con 2 caregiver e 2 over 65.
+          </p>
+        </div>
+
+        <div class="panel-wash reveal" style="margin-bottom: var(--space-xl);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <h3 style="margin: 0;">Esploratore dei dati quantitativi (Survey N = 94)</h3>
+            <div class="competitor-controls" style="margin: 0;" role="group" aria-label="Dimensioni della survey">
+              <button type="button" class="pill-btn active" onclick="setSurveyDimension('demo', this)">Demografia</button>
+              <button type="button" class="pill-btn" onclick="setSurveyDimension('tech', this)">Competenza Tech</button>
+              <button type="button" class="pill-btn" onclick="setSurveyDimension('social', this)">Socialità e Trasporti</button>
+              <button type="button" class="pill-btn" onclick="setSurveyDimension('spid', this)">Barriera SPID/CIE</button>
+            </div>
+          </div>
+
+          <div class="survey-shell">
+            <div class="panel">
+              <h4 id="survey-chart-title" style="font-size: 1.05rem; margin-bottom: 4px;">Composizione del campione e fasce d’età</h4>
+              <p id="survey-chart-sub" class="kpi-caption" style="margin: 0;">66 caregiver (70,2%) e 28 utenti diretti over 65 (29,8%) · 60,6% donne, 39,4% uomini.</p>
+              <div class="chart-box">
+                <canvas id="surveyChart" aria-label="Grafico dati della survey Agorà"></canvas>
+              </div>
+            </div>
+
+            <div class="panel">
+              <span class="chip" id="survey-badge" style="margin-bottom: var(--space-sm);">Evidenza chiave</span>
+              <h4 id="survey-insight-title" style="font-size: 1.15rem; margin-bottom: var(--space-sm);">Un pubblico anziano eterogeneo, per il 70,2% in pensione</h4>
+              <p id="survey-insight-copy" style="font-size: 0.95rem; color: var(--on-surface-variant);">
+                Il campione copre tutte le fasce della terza età, con una presenza rilevante dei grandi anziani (85–94 anni al 25,5%) e il 43,6% con titolo di studio primario o secondario di primo grado: l’interfaccia non può dare per scontato il gergo digitale.
+              </p>
+              <div id="survey-metrics-list" class="stat-row-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom: var(--space-md);">4 pilastri emersi dalle interviste qualitative (2 caregiver, 2 over 65)</h3>
+        <div class="card-grid">
+          <article class="status-card reveal" data-status="brand">
+            <span class="chip" style="margin-bottom: var(--space-sm);">01 · Scoperta</span>
+            <h4 style="margin-bottom: var(--space-xs);">Utilità della Bacheca</h4>
+            <p class="kpi-caption">Molto apprezzata se organizzata in ordine cronologico chiaro e accompagnata da filtri per interesse immediati.</p>
+          </article>
+          <article class="status-card reveal" data-status="alert">
+            <span class="chip chip-alert" style="margin-bottom: var(--space-sm);">02 · Accesso</span>
+            <h4 style="margin-bottom: var(--space-xs);">Rigetto della Burocrazia</h4>
+            <p class="kpi-caption">Rifiuto marcato dello SPID per costi e gestione password; netta preferenza per email/password, biometria o accesso come ospite.</p>
+          </article>
+          <article class="status-card reveal" data-status="brand">
+            <span class="chip" style="margin-bottom: var(--space-sm);">03 · Mobilità</span>
+            <h4 style="margin-bottom: var(--space-xs);">Servizio Navetta</h4>
+            <p class="kpi-caption">Valutato unanimemente come funzione fondamentale per chi risiede in periferia o ha smesso di guidare.</p>
+          </article>
+          <article class="status-card reveal" data-status="soft">
+            <span class="chip" style="margin-bottom: var(--space-sm);">04 · Relazioni</span>
+            <h4 style="margin-bottom: var(--space-xs);">Sintonia Sociale</h4>
+            <p class="kpi-caption">Scetticismo verso chat interne complesse; forte preferenza per la condivisione diretta su WhatsApp e l’incontro dal vivo.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 3: ARCHITETTURA DELL'INFORMAZIONE E CARD SORTING -->
+    <section id="architettura" class="band band-wash">
+      <div class="band-inner">
+        <div class="section-head">
+          <span class="kicker">03 · Architettura dell’Informazione</span>
+          <h2 class="section-title">Dal Card Sorting su 30 attività alla riduzione da 4 a 3 macro-aree</h2>
+          <p class="lede">
+            Per evitare tassonomie imposte dall’alto, abbiamo condotto un Card Sorting aperto in presenza con 15 utenti target su 30 carte attività. Successivamente, un test su prototipo cartaceo (12 task su 4 utenti) ha guidato la semplificazione radicale della navigazione.
+          </p>
+        </div>
+
+        <div class="panel reveal" style="margin-bottom: var(--space-xl);">
+          <h3 style="margin-bottom: 4px;">Le 7 categorie concettuali emerse dal Card Sorting (15 utenti · 30 carte)</h3>
+          <p class="kpi-caption" style="margin-bottom: var(--space-md);">Seleziona una categoria per ispezionare gli esempi di attività raggruppate dagli utenti durante la sessione in presenza.</p>
+
+          <div class="category-grid" role="group" aria-label="Categorie emerse dal Card Sorting">
+            <button type="button" class="cat-btn active" onclick="selectCategory('aperto', this)">1. Attività all’aperto</button>
+            <button type="button" class="cat-btn" onclick="selectCategory('sportive', this)">2. Attività sportive</button>
+            <button type="button" class="cat-btn" onclick="selectCategory('gruppo', this)">3. Attività di gruppo</button>
+            <button type="button" class="cat-btn" onclick="selectCategory('corsi', this)">4. Corsi e laboratori</button>
+            <button type="button" class="cat-btn" onclick="selectCategory('culturali', this)">5. Attività culturali</button>
+            <button type="button" class="cat-btn" onclick="selectCategory('enogastro', this)">6. Eventi enogastronomici</button>
+            <button type="button" class="cat-btn" onclick="selectCategory('sagre', this)">7. Sagre e mercati</button>
+          </div>
+
+          <div class="panel-wash">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+              <h4 id="cat-detail-title" style="font-size: 1.15rem; color: var(--primary-dark);">1. Attività all’aperto</h4>
+              <span class="chip" id="cat-detail-tag">Modello mentale: luogo &amp; aria aperta</span>
+            </div>
+            <p id="cat-detail-desc" style="margin-top: var(--space-xs); font-size: 0.94rem; color: var(--on-surface-variant);">
+              Raggruppa passeggiate guidate, visite ai parchi cittadini e momenti ricreativi svolti in spazi verdi comunali, facilmente raggiungibili con navetta.
+            </p>
+            <div id="cat-cards-tray" class="cards-tray"></div>
+          </div>
+        </div>
+
+        <h3 style="margin-bottom: var(--space-sm);">Evoluzione dell’architettura dopo il test su prototipo cartaceo (12 task su 4 utenti)</h3>
+        <div class="ia-compare">
+          <div class="ia-box reveal">
+            <span class="chip chip-alert" style="margin-bottom: var(--space-sm);">Prima · Prototipo Cartaceo (Criticità)</span>
+            <h4 style="margin-bottom: var(--space-xs);">4 sezioni e carosello orizzontale confusivo</h4>
+            <p class="kpi-caption">
+              Gli eventi prenotati inseriti in uno scroll orizzontale nella Home generavano disorientamento e perdita di elementi fuori schermo. Inoltre, una pagina Impostazioni isolata nella barra inferiore risultava ridondante e poco comprensibile.
+            </p>
+            <div class="wireframe-bar" aria-label="Struttura iniziale a 4 tab">
+              <div class="wf-tab is-issue">Home (Scroll X)</div>
+              <div class="wf-tab">Eventi</div>
+              <div class="wf-tab">Profilo</div>
+              <div class="wf-tab is-issue">Impostazioni</div>
+            </div>
+          </div>
+
+          <div class="ia-box is-final reveal">
+            <span class="chip chip-dark" style="margin-bottom: var(--space-sm);">Dopo · Architettura Finale Ristrutturata</span>
+            <h4 style="margin-bottom: var(--space-xs);">3 macro-aree essenziali + Accesso come ospite</h4>
+            <p class="kpi-caption">
+              La barra inferiore scende a 3 voci chiare (<strong>Home</strong>, <strong>Eventi</strong>, <strong>Profilo</strong>). Impostazioni, FAQs/Assistenza e Cronologia Iscrizioni confluiscono nel Profilo, affiancati da un accesso rapido globale nella barra superiore e dalla modalità libera <strong>“Accedi come ospite”</strong>.
+            </p>
+            <div class="wireframe-bar cols-3" aria-label="Struttura finale a 3 tab">
+              <div class="wf-tab is-active">Home (Monocolonna)</div>
+              <div class="wf-tab is-active">Eventi (7 Filtri)</div>
+              <div class="wf-tab is-active">Profilo + Aiuto</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 4: DESIGN SYSTEM INCLUSIVO -->
+    <section id="design-system" class="band">
+      <div class="band-inner">
+        <div class="section-head">
+          <span class="kicker">04 · Design System &amp; Visual Identity</span>
+          <h2 class="section-title">Un’identità ispirata alla polis greca, costruita sul contrasto WCAG AAA</h2>
+          <p class="lede">
+            Il nome Agorà richiama la piazza pubblica come cuore della partecipazione civica, evocata dal logo ad anfiteatro stilizzato. Ogni scelta tipografica e cromatica risponde a un bisogno reale di leggibilità per gli utenti over 65.
+          </p>
+        </div>
+
+        <div class="panel-wash reveal" style="margin-bottom: var(--space-xl);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <div>
+              <h3 style="margin-bottom: 4px;">Palette cromatica ufficiale (9 token)</h3>
+              <p class="kpi-caption" style="margin: 0;">Clicca su un campione per verificarne il ruolo semantico nell’interfaccia e la resa del contrasto.</p>
+            </div>
+            <div id="swatch-inspector" class="status-card" data-status="brand" style="flex: 1 1 320px; padding: var(--space-sm) var(--space-md);">
+              <strong id="swatch-title">Viola Scuro (#3D006F)</strong>
+              <p id="swatch-desc" class="kpi-caption" style="margin: 2px 0 0;">Identità cromatica primaria del brand per splash screen, header principali ed elementi a contrasto elevato (12,8:1 con testo bianco, WCAG AAA).</p>
+            </div>
+          </div>
+
+          <div class="swatch-grid">
+            <button type="button" class="swatch-btn active" onclick="inspectColor('viola-scuro', this)">
+              <span class="swatch-color" style="background: var(--agora-viola-scuro);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Viola Scuro</span><br><span class="swatch-hex">#3D006F · Brand &amp; Header</span></span>
+            </button>
+            <button type="button" class="swatch-btn" onclick="inspectColor('viola', this)">
+              <span class="swatch-color" style="background: var(--agora-viola);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Viola</span><br><span class="swatch-hex">#8C48C3 · CTA &amp; Link</span></span>
+            </button>
+            <button type="button" class="swatch-btn" onclick="inspectColor('viola-chiaro', this)">
+              <span class="swatch-color" style="background: var(--agora-viola-chiaro);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Viola Chiaro</span><br><span class="swatch-hex">#D39EFF · Badge &amp; Focus</span></span>
+            </button>
+            <button type="button" class="swatch-btn" onclick="inspectColor('nero', this)">
+              <span class="swatch-color" style="background: var(--agora-nero);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Nero</span><br><span class="swatch-hex">#14002D · Testo AAA</span></span>
+            </button>
+            <button type="button" class="swatch-btn" onclick="inspectColor('grigio-scuro', this)">
+              <span class="swatch-color" style="background: var(--agora-grigio-scuro);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Grigio Scuro</span><br><span class="swatch-hex">#646464 · Metadati</span></span>
+            </button>
+            <button type="button" class="swatch-btn" onclick="inspectColor('grigio', this)">
+              <span class="swatch-color" style="background: var(--agora-grigio);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Grigio</span><br><span class="swatch-hex">#CCCCCC · Divisori &amp; Bordi</span></span>
+            </button>
+            <button type="button" class="swatch-btn" onclick="inspectColor('grigio-chiaro', this)">
+              <span class="swatch-color" style="background: var(--agora-grigio-chiaro);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Grigio Chiaro</span><br><span class="swatch-hex">#F3F3F3 · Sfondo App</span></span>
+            </button>
+            <button type="button" class="swatch-btn" onclick="inspectColor('bianco', this)">
+              <span class="swatch-color" style="background: var(--agora-bianco);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Bianco</span><br><span class="swatch-hex">#FFFFFF · Card &amp; Modali</span></span>
+            </button>
+            <button type="button" class="swatch-btn" onclick="inspectColor('rosso-spento', this)">
+              <span class="swatch-color" style="background: var(--agora-rosso-spento);"></span>
+              <span class="swatch-meta"><span class="swatch-name">Rosso Spento</span><br><span class="swatch-hex">#CC6062 · Avvisi Calmi</span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel reveal">
+            <span class="chip" style="margin-bottom: var(--space-sm);">Accoppiamento tipografico</span>
+            <h3 style="margin-bottom: var(--space-sm);">Outfit per la scansionabilità, Poppins per la lettura</h3>
+            <div style="padding: var(--space-md); background: var(--surface-container-low); border-radius: var(--rounded); margin-bottom: var(--space-md);">
+              <div style="font-family: var(--font-headline); font-weight: 800; font-size: 1.5rem; color: var(--primary-dark);">Outfit · Titoli &amp; Header</div>
+              <p class="kpi-caption" style="margin-top: 4px;">Sans-serif geometrico ed espressivo per H1, H2, H3: crea gerarchia visiva immediata e guida l’occhio degli over 65 tra le sezioni.</p>
+            </div>
+            <div style="padding: var(--space-md); background: var(--surface-container-low); border-radius: var(--rounded);">
+              <div style="font-family: var(--font-body); font-weight: 600; font-size: 1.05rem; color: var(--on-surface);">Poppins · Corpo testo &amp; Pulsanti</div>
+              <p class="kpi-caption" style="margin-top: 4px;">Occhio ampio ed ergonomico su schermi mobile, ideale per descrizioni lunghe, orari, fermate navetta e label chiare nei bottoni.</p>
+            </div>
+          </div>
+
+          <div class="panel reveal">
+            <span class="chip chip-dark" style="margin-bottom: var(--space-sm);">Simulatore di adattabilità font</span>
+            <h3 style="margin-bottom: var(--space-xs);">Prova la funzione “Modifica Font”</h3>
+            <p class="kpi-caption" style="margin-bottom: var(--space-md);">Muovi lo slider per verificare come la card monocolonna di Agorà mantenga chiarezza e leggibilità aumentando la dimensione del corpo testo.</p>
+
+            <div class="font-control-row">
+              <div class="field-group">
+                <label class="field-label" for="ds-font-slider">Dimensione corpo testo: <strong id="ds-font-val">16 px</strong></label>
+                <input type="range" id="ds-font-slider" min="15" max="22" step="1" value="16" oninput="syncFontPreviewFromSlider(this.value)">
+              </div>
+              <div class="field-group" style="flex: 0 0 110px;">
+                <label class="field-label" for="ds-font-num">Valore (px)</label>
+                <input type="number" id="ds-font-num" min="15" max="22" value="16" oninput="syncFontPreviewFromNumber(this.value)" style="min-height: 44px; padding: 6px 10px; border: 1px solid var(--outline); border-radius: var(--rounded);">
+              </div>
+            </div>
+
+            <div id="ds-font-preview" style="background: var(--surface-container-low); border: 1px solid var(--outline); border-radius: var(--rounded-lg); padding: var(--space-md); font-size: 16px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px;">
+                <span class="chip">Gratuito</span>
+                <span class="chip chip-dark">Navetta disponibile</span>
+              </div>
+              <div style="font-family: var(--font-headline); font-weight: 700; font-size: 1.2em; color: var(--on-surface);">Torneo di Carte al Centro Civico</div>
+              <p style="margin-top: 6px; font-size: 1em; color: var(--on-surface-variant);">Giovedì 15:30 · Ingresso senza gradini · Fermata navetta linea B a 80 metri.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 5: USABILITY TEST FINALE & PROTOTIPO INTERATTIVO -->
+    <section id="prototipo" class="band band-wash">
+      <div class="band-inner">
+        <div class="section-head">
+          <span class="kicker">05 · Prototipazione High-Fidelity e User Test Finale</span>
+          <h2 class="section-title">100% di completamento su 9 task operativi: zero blocchi di navigazione</h2>
+          <p class="lede">
+            Il prototipo ad alta fedeltà in Figma è stato validato con 8 utenti (6 over 65 e 2 caregiver) su 9 task critici. Gli utenti meno digitalizzati hanno impiegato più tempo nella lettura dei testi, ma hanno completato ogni percorso senza errori né abbandoni.
+          </p>
+        </div>
+
+        <div class="proto-split">
+          <div class="panel reveal">
+            <h3 style="margin-bottom: 4px;">I 9 task del test finale — esplora il prototipo dal vivo</h3>
+            <p class="kpi-caption" style="margin-bottom: var(--space-md);">
+              Seleziona un task dalla lista oppure interagisci direttamente con lo smartphone a fianco: puoi accedere come ospite, filtrare le 7 categorie, prenotare un evento con navetta, condividere su WhatsApp o cambiare dimensione testo.
+            </p>
+
+            <div class="task-list" role="group" aria-label="Task operativi del test di usabilità">
+              <button type="button" class="task-btn active" onclick="runPrototypeTask('home', this)">
+                <span><strong>Task 1–2 · Scorrimento Home &amp; Accesso Ospite</strong><br><span class="kpi-caption">Consultazione libera monocolonna senza SPID/CIE</span></span>
+                <span class="chip chip-dark">100% OK</span>
+              </button>
+              <button type="button" class="task-btn" onclick="runPrototypeTask('eventi', this)">
+                <span><strong>Task 3–4 · Filtraggio avanzato per categorie</strong><br><span class="kpi-caption">Uso dei 7 raggruppamenti emersi dal Card Sorting</span></span>
+                <span class="chip chip-dark">100% OK</span>
+              </button>
+              <button type="button" class="task-btn" onclick="runPrototypeTask('dettaglio', this)">
+                <span><strong>Task 5–7 · Iscrizione evento, navetta &amp; condivisione</strong><br><span class="kpi-caption">Prenotazione posto + fermata navetta gratuita + invio WhatsApp</span></span>
+                <span class="chip chip-dark">100% OK</span>
+              </button>
+              <button type="button" class="task-btn" onclick="runPrototypeTask('profilo', this)">
+                <span><strong>Task 8–9 · Modifica font, cronologia &amp; assistenza</strong><br><span class="kpi-caption">Personalizzazione accessibilità e gestione prenotazioni</span></span>
+                <span class="chip chip-dark">100% OK</span>
+              </button>
+            </div>
+
+            <div class="status-card" data-status="brand" style="margin-top: var(--space-lg);">
+              <h4 style="margin-bottom: 4px;">Cosa ha confermato l’ergonomia finale</h4>
+              <p class="kpi-caption">
+                Layout strettamente monocolonna, card estese con badge ad alto contrasto (<em>Gratuito</em>, <em>Navetta disponibile</em>) e icone sempre abbinate a un’etichetta testuale esplicita hanno eliminato l’incertezza interpretativa.
+              </p>
+            </div>
+          </div>
+
+          <!-- SMARTPHONE INTERATTIVO AGORA -->
+          <div class="phone-frame reveal" aria-label="Simulatore interattivo del prototipo mobile Agorà">
+            <div class="phone-topbar">
+              <div style="display: inline-flex; align-items: center; gap: 8px;">
+                <svg width="24" height="24" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                  <path d="M8 32C8 23.163 15.163 16 24 16C32.837 16 40 23.163 40 32" stroke="var(--agora-viola-chiaro)" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M16 32C16 27.582 19.582 24 24 24C28.418 24 32 27.582 32 32" stroke="var(--agora-bianco)" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+                <span class="phone-topbar-title" id="sim-header-title">Agorà · Home</span>
+              </div>
+              <button type="button" class="phone-icon-btn" onclick="switchPhoneTab('profilo')" aria-label="Accesso rapido impostazioni e assistenza">
+                <i data-lucide="help-circle" style="width: 16px; height: 16px;"></i>
+                <span>Aiuto</span>
+              </button>
+            </div>
+
+            <div class="phone-body" id="sim-body">
+              <!-- Contenuto dinamico renderizzato da JS -->
+            </div>
+
+            <div class="phone-bottom-nav" role="tablist" aria-label="Barra di navigazione inferiore di Agorà">
+              <button type="button" class="phone-nav-btn active" id="nav-home" onclick="switchPhoneTab('home')">
+                <i data-lucide="home" style="width: 20px; height: 20px;"></i>
+                <span>Home</span>
+              </button>
+              <button type="button" class="phone-nav-btn" id="nav-eventi" onclick="switchPhoneTab('eventi')">
+                <i data-lucide="calendar" style="width: 20px; height: 20px;"></i>
+                <span>Eventi</span>
+              </button>
+              <button type="button" class="phone-nav-btn" id="nav-profilo" onclick="switchPhoneTab('profilo')">
+                <i data-lucide="user" style="width: 20px; height: 20px;"></i>
+                <span>Profilo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEZIONE 6: RISULTATI E RIFLESSIONI UMANE -->
+    <section id="riflessioni" class="band">
+      <div class="band-inner">
+        <div class="section-head">
+          <span class="kicker">06 · Risultati e Riflessioni sul Percorso di Design</span>
+          <h2 class="section-title">Due lezioni umane oltre l’interfaccia</h2>
+          <p class="lede">
+            Progettare per l’inclusione sociale degli over 65 significa mettere in discussione le abitudini implicite di chi usa lo smartphone ogni giorno per automatismo.
+          </p>
+        </div>
+
+        <div class="two-col">
+          <article class="reflection-card reveal">
+            <h3 class="reflection-title">L’accessibilità non è una checklist di regole, ma la comprensione delle paure reali</h3>
+            <p>
+              Durante la ricerca è emerso chiaramente come barriere all’apparenza “standard” — come l’accesso obbligatorio tramite SPID o CIE — vengano percepite dagli utenti più fragili come un vero e proprio muro burocratico.
+            </p>
+            <p>
+              Scegliere di consentire la consultazione libera degli eventi senza registrazione non è stata una semplice scorciatoia tecnica, ma un atto di empatia verso l’ansia da errore e la diffidenza di chi si approccia alla tecnologia.
+            </p>
+          </article>
+
+          <article class="reflection-card reveal">
+            <h3 class="reflection-title">Risolvere un problema digitale richiede spesso di guardare a quello fisico</h3>
+            <p>
+              Un’applicazione per la vita di comunità rischia di rimanere un esercizio di stile se non considera cosa succede dopo che l’utente ha premuto un tasto.
+            </p>
+            <p>
+              Scoprire che oltre un terzo degli anziani intervistati rinuncia ad uscire semplicemente perché dipende da altri per gli spostamenti ha cambiato la nostra prospettiva di design: integrare le informazioni sulla navetta e le fermate direttamente all’interno del dettaglio dell’evento si è rivelato più determinante per l’inclusione di qualsiasi finezza grafica o animazione.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+  </main>
+ 
+  <script>
+    function cssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // Dati per Esploratore Survey (N = 94)
+    const surveyDimensions = {
+      demo: {
+        title: `Composizione del campione e fasce d’età`,
+        sub: `N = 94 · 66 caregiver (70,2%) e 28 over 65 (29,8%) · 60,6% donne, 39,4% uomini`,
+        badge: `Campione misto caregiver + anziani`,
+        insightTitle: `Un campione equilibrato su tutte le fasce della terza età`,
+        insightCopy: `Il 70,2% degli intervistati è in pensione e il 43,6% possiede un titolo di studio primario o secondario di primo grado. La fascia 85–94 anni rappresenta un quarto del campione over 65 (25,5%), rendendo prioritaria la semplicità lessicale.`,
+        labels: [`65–74 anni`, `85–94 anni`, `75–84 anni`, `Caregiver (66)`, `Over 65 diretti (28)`],
+        values: [54.3, 25.5, 20.2, 70.2, 29.8],
+        colorTokens: [`--agora-viola-scuro`, `--agora-viola`, `--agora-viola-chiaro`, `--agora-viola-scuro`, `--agora-viola`],
+        metrics: [
+          { label: `In pensione`, value: `70,2%`, alert: false },
+          { label: `Donne / Uomini`, value: `60,6% / 39,4%`, alert: false },
+          { label: `Titolo primario o sec. I grado`, value: `43,6%`, alert: false }
+        ]
+      },
+      tech: {
+        title: `Dimestichezza con lo smartphone e le app`,
+        sub: `N = 94 · Comportamento d’uso quotidiano dei dispositivi mobili`,
+        badge: `Frizione digitale elevata`,
+        insightTitle: `Oltre metà del campione non si sente a proprio agio sul mobile`,
+        insightCopy: `Sebbene il 42,5% utilizzi regolarmente lo smartphone per funzioni base, il 46,8% fa un uso molto limitato delle applicazioni e il 55,3% dichiara esplicitamente disagio verso le interfacce mobile tradizionali.`,
+        labels: [`Non a proprio agio con UI mobile`, `Uso limitato delle app`, `Usa regolarmente smartphone`],
+        values: [55.3, 46.8, 42.5],
+        colorTokens: [`--agora-rosso-spento`, `--agora-viola`, `--agora-viola-scuro`],
+        metrics: [
+          { label: `Disagio con interfacce mobile`, value: `55,3%`, alert: true },
+          { label: `Uso limitato delle applicazioni`, value: `46,8%`, alert: false },
+          { label: `Uso regolare dello smartphone`, value: `42,5%`, alert: false }
+        ]
+      },
+      social: {
+        title: `Partecipazione sociale, informazione e trasporti`,
+        sub: `N = 94 · Accesso alle iniziative locali e autonomia negli spostamenti`,
+        badge: `Isolamento legato alla mobilità`,
+        insightTitle: `Il 61,7% si affida al passaparola e il 31,7% dipende da terzi`,
+        insightCopy: `Più di un terzo degli over 65 (36,2%) non partecipa mai ad eventi organizzati e l’8,5% non incontra mai persone. Senza informazioni su navette e trasporti, la sola scoperta digitale di un evento non basta.`,
+        labels: [`Canale primario: passaparola`, `Mai ad eventi organizzati`, `Dipende da terzi per spostarsi`, `Non incontra mai persone`],
+        values: [61.7, 36.2, 31.7, 8.5],
+        colorTokens: [`--agora-viola-scuro`, `--agora-rosso-spento`, `--agora-viola`, `--agora-rosso-spento`],
+        metrics: [
+          { label: `Passaparola come canale primario`, value: `61,7%`, alert: false },
+          { label: `Mai ad eventi organizzati`, value: `36,2%`, alert: true },
+          { label: `Dipende da terzi per spostarsi`, value: `31,7%`, alert: true }
+        ]
+      },
+      spid: {
+        title: `Percezione dell’identità digitale (SPID / CIE)`,
+        sub: `N = 94 · Atteggiamento verso l’autenticazione pubblica obbligatoria`,
+        badge: `Barriera burocratica critica`,
+        insightTitle: `Il 42,6% considera SPID e CIE inutili o un ostacolo`,
+        insightCopy: `Costi, codici temporanei e procedure a più passaggi trasformano la verifica d’identità in un motivo di abbandono immediato. Da qui la scelta di Agorà di offrire la modalità “Accedi come ospite”.`,
+        labels: [`Giudica SPID/CIE inutile o d'ostacolo`, `Accetta o non segnala ostacolo`],
+        values: [42.6, 57.4],
+        colorTokens: [`--agora-rosso-spento`, `--agora-viola-chiaro`],
+        metrics: [
+          { label: `SPID/CIE giudicato d’ostacolo`, value: `42,6%`, alert: true },
+          { label: `Soluzione progettuale`, value: `Accesso Ospite`, alert: false }
+        ]
+      }
+    };
+
+    let surveyChartInstance = null;
+
+    function renderSurveyChart(key) {
+      const data = surveyDimensions[key];
+      if (!data) return;
+
+      const titleEl = document.getElementById('survey-chart-title');
+      const subEl = document.getElementById('survey-chart-sub');
+      const badgeEl = document.getElementById('survey-badge');
+      const insTitleEl = document.getElementById('survey-insight-title');
+      const insCopyEl = document.getElementById('survey-insight-copy');
+      const listEl = document.getElementById('survey-metrics-list');
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (subEl) subEl.textContent = data.sub;
+      if (badgeEl) badgeEl.textContent = data.badge;
+      if (insTitleEl) insTitleEl.textContent = data.insightTitle;
+      if (insCopyEl) insCopyEl.textContent = data.insightCopy;
+
+      if (listEl) {
+        listEl.innerHTML = data.metrics.map(m => `
+          <div class="stat-row ${m.alert ? 'is-alert' : ''}">
+            <span>${m.label}</span>
+            <span class="stat-num">${m.value}</span>
+          </div>
+        `).join('');
+      }
+
+      const canvas = document.getElementById('surveyChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      if (surveyChartInstance) {
+        surveyChartInstance.destroy();
+      }
+
+      const resolvedColors = data.colorTokens.map(t => cssToken(t));
+      const nero = cssToken('--agora-nero');
+      const grigioScuro = cssToken('--agora-grigio-scuro');
+      const grigio = cssToken('--agora-grigio');
+
+      surveyChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: `Percentuale (%)`,
+            data: data.values,
+            backgroundColor: resolvedColors,
+            borderRadius: 6,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: nero,
+              titleFont: { family: `Outfit`, size: 13 },
+              bodyFont: { family: `Poppins`, size: 13 },
+              callbacks: {
+                label: (ctx) => `${ctx.parsed.x}% del campione`
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: grigio },
+              ticks: {
+                color: grigioScuro,
+                font: { family: `Poppins`, size: 12 },
+                callback: (val) => `${val}%`
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: nero,
+                font: { family: `Poppins`, weight: `600`, size: 12 }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function setSurveyDimension(key, btn) {
+      document.querySelectorAll('#ricerca .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSurveyChart(key);
+    }
+
+    // Competitor Highlighter
+    function highlightCompetitor(key, btn) {
+      document.querySelectorAll('#problema .pill-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const ids = [`comp-uniguest`, `comp-seniormatch`, `comp-wyzr`];
+      ids.forEach(id => {
+        const row = document.getElementById(id);
+        if (!row) return;
+        row.classList.remove('is-highlighted');
+        if (key !== 'all' && id === `comp-${key}`) {
+          row.classList.add('is-highlighted');
+        }
+      });
+    }
+
+    // Card Sorting Data (7 categorie su 30 carte)
+    const cardSortingData = {
+      aperto: {
+        title: `1. Attività all’aperto`,
+        tag: `Modello mentale: natura & movimento dolce`,
+        desc: `Iniziative svolte in parchi, giardini o itinerari urbani accessibili, pensate per combattere la sedentarietà in compagnia.`,
+        cards: [`Passeggiata botanica`, `Visita al parco urbano`, `Ginnastica dolce all’aperto`, `Orto condiviso di quartiere`]
+      },
+      sportive: {
+        title: `2. Attività sportive`,
+        tag: `Modello mentale: benessere fisico & salute`,
+        desc: `Corsi motori adattati alla terza età in impianti comunali o piscine, con forte attenzione alla presenza di spogliatoi accessibili.`,
+        cards: [`Acquagym senior`, `Pilates posturale`, `Bocciofila di quartiere`, `Tai Chi in palestra`]
+      },
+      gruppo: {
+        title: `3. Attività di gruppo`,
+        tag: `Modello mentale: socialità pura & gioco`,
+        desc: `Momenti ricreativi ad alta interazione dal vivo, dove la priorità è incontrarsi regolarmente e coltivare amicizie di vicinato.`,
+        cards: [`Tornei di carte`, `Ballo liscio`, `Pomeriggio tombola`, `Circolo di lettura`, `Gruppo cammino`]
+      },
+      corsi: {
+        title: `4. Corsi e laboratori`,
+        tag: `Modello mentale: apprendimento & manualità`,
+        desc: `Laboratori creativi o di alfabetizzazione digitale di base per mantenere attive abilità manuali e autonomia quotidiana.`,
+        cards: [`Uncinetto e maglia`, `Laboratorio di ceramica`, `Corso smartphone base`, `Pittura ad acquerello`]
+      },
+      culturali: {
+        title: `5. Attività culturali`,
+        tag: `Modello mentale: arte, storia & spettacolo`,
+        desc: `Incontri in biblioteca, proiezioni mattutine o visite guidate con sedute disponibili e supporto uditivo/visivo.`,
+        cards: [`Visita guidata al museo`, `Cineforum pomeridiano`, `Spettacolo teatrale`, `Incontro con l’autore`]
+      },
+      enogastro: {
+        title: `6. Eventi enogastronomici`,
+        tag: `Modello mentale: convivialità a tavola`,
+        desc: `Pranzi sociali, merende comunitarie e degustazioni di prodotti locali molto apprezzate sia dagli anziani che dai caregiver.`,
+        cards: [`Pranzo comunitario`, `Degustazione prodotti tipici`, `Merenda in centro civico`, `Laboratorio di cucina tradizionale`]
+      },
+      sagre: {
+        title: `7. Sagre e mercati`,
+        tag: `Modello mentale: tradizioni di piazza`,
+        desc: `Appuntamenti periodici all’aperto legati alla vita del Comune, dove l’informazione sulla navetta riduce l’affaticamento.`,
+        cards: [`Visita al mercato`, `Sagra di quartiere`, `Mercatino dell’artigianato`, `Festa patronale`]
+      }
+    };
+
+    function selectCategory(key, btn) {
+      document.querySelectorAll('#architettura .cat-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const item = cardSortingData[key];
+      if (!item) return;
+
+      const t = document.getElementById('cat-detail-title');
+      const tag = document.getElementById('cat-detail-tag');
+      const desc = document.getElementById('cat-detail-desc');
+      const tray = document.getElementById('cat-cards-tray');
+
+      if (t) t.textContent = item.title;
+      if (tag) tag.textContent = item.tag;
+      if (desc) desc.textContent = item.desc;
+      if (tray) {
+        tray.innerHTML = item.cards.map(c => `<span class="activity-card-chip">${c}</span>`).join('');
+      }
+    }
+
+    // Design System Color Inspector
+    const colorDetails = {
+      'viola-scuro': {
+        title: `Viola Scuro (#3D006F)`,
+        desc: `Identità cromatica primaria del brand per splash screen, header principali ed elementi a contrasto elevato (12,8:1 con testo bianco, WCAG AAA).`,
+        status: `brand`
+      },
+      'viola': {
+        title: `Viola (#8C48C3)`,
+        desc: `Tonalità attiva destinata ai pulsanti d’azione primari (Call to Action) come la prenotazione degli eventi e i link interattivi (5,48:1 su bianco, WCAG AA).`,
+        status: `brand`
+      },
+      'viola-chiaro': {
+        title: `Viola Chiaro (#D39EFF)`,
+        desc: `Accento soft per i badge di categoria (Gratuito, Cultura, Navetta disponibile), gli stati di focus e i selettori; abbinato a testo Nero #14002D raggiunge 8,3:1 (AAA).`,
+        status: `soft`
+      },
+      'nero': {
+        title: `Nero (#14002D)`,
+        desc: `Sfumatura scura e calda riservata ai titoli principali e al testo primario per garantire una lettura riposante a norma WCAG AAA (19,4:1 su bianco).`,
+        status: `brand`
+      },
+      'grigio-scuro': {
+        title: `Grigio Scuro (#646464)`,
+        desc: `Utilizzato per testi secondari, metadati (date, orari), didascalie e descrizioni brevi con contrasto 5,92:1 su bianco.`,
+        status: `brand`
+      },
+      'grigio': {
+        title: `Grigio (#CCCCCC)`,
+        desc: `Destinato esclusivamente a divisori di scheda, bordi dei moduli d’input e stati disabilitati; mai usato per il testo.`,
+        status: `brand`
+      },
+      'grigio-chiaro': {
+        title: `Grigio Chiaro (#F3F3F3)`,
+        desc: `Sfondo neutro, pulito e riposante per la superficie dell’applicazione e i contenitori secondari, riducendo l’abbagliamento.`,
+        status: `brand`
+      },
+      'bianco': {
+        title: `Bianco (#FFFFFF)`,
+        desc: `Sfondo ad alta separazione tonale riservato alle card degli eventi monocolonna e ai riquadri delle modali di conferma.`,
+        status: `brand`
+      },
+      'rosso-spento': {
+        title: `Rosso Spento (#CC6062)`,
+        desc: `Riservato agli avvisi, alla cancellazione delle prenotazioni o agli errori; volontariamente desaturato per evitare ansia visiva negli utenti.`,
+        status: `alert`
+      }
+    };
+
+    function inspectColor(key, btn) {
+      document.querySelectorAll('#design-system .swatch-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const info = colorDetails[key];
+      if (!info) return;
+
+      const card = document.getElementById('swatch-inspector');
+      const t = document.getElementById('swatch-title');
+      const d = document.getElementById('swatch-desc');
+      if (card) card.setAttribute('data-status', info.status);
+      if (t) t.textContent = info.title;
+      if (d) d.textContent = info.desc;
+    }
+
+    // Dual-input font preview sync (nessuno snap-back)
+    function applyFontPreview(px) {
+      const clamped = Math.max(15, Math.min(22, Number(px) || 16));
+      const valEl = document.getElementById('ds-font-val');
+      const boxEl = document.getElementById('ds-font-preview');
+      if (valEl) valEl.textContent = `${clamped} px`;
+      if (boxEl) boxEl.style.fontSize = `${clamped}px`;
+    }
+    function syncFontPreviewFromSlider(val) {
+      const num = document.getElementById('ds-font-num');
+      if (num) num.value = val;
+      applyFontPreview(val);
+    }
+    function syncFontPreviewFromNumber(val) {
+      const slider = document.getElementById('ds-font-slider');
+      if (slider) slider.value = val;
+      applyFontPreview(val);
+    }
+
+    // Segnaposto immagine SVG inline (rispetta il CSP e non produce immagini rotte)
+    function makePlaceholderSvg(labelText) {
+      const bg = cssToken('--agora-grigio-chiaro');
+      const line = cssToken('--agora-grigio');
+      const card = cssToken('--agora-bianco');
+      const titleCol = cssToken('--agora-viola-scuro');
+      const subCol = cssToken('--agora-grigio-scuro');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 130" width="360" height="130">
+        <rect width="360" height="130" fill="${bg}"/>
+        <line x1="0" y1="0" x2="360" y2="130" stroke="${line}" stroke-width="1.5"/>
+        <line x1="360" y1="0" x2="0" y2="130" stroke="${line}" stroke-width="1.5"/>
+        <rect x="78" y="42" width="204" height="46" rx="8" fill="${card}" stroke="${line}"/>
+        <text x="180" y="64" text-anchor="middle" font-family="Poppins, sans-serif" font-size="11" font-weight="600" fill="${titleCol}">Segnaposto immagine evento</text>
+        <text x="180" y="79" text-anchor="middle" font-family="Poppins, sans-serif" font-size="10" fill="${subCol}">${labelText}</text>
+      </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    }
+
+    // Stato interattivo del prototipo Agorà
+    const simState = {
+      tab: 'home',
+      guestMode: true,
+      selectedCategory: 'Tutte',
+      selectedEventId: 1,
+      fontSize: 15,
+      bookedEvents: [],
+      shuttleStop: `Piazza Garibaldi (09:15)`,
+      feedbackMsg: ``,
+      feedbackAlert: false
+    };
+
+    const simEvents = [
+      {
+        id: 1,
+        title: `Torneo di Carte &amp; Merenda`,
+        category: `Attività di gruppo`,
+        when: `Giovedì · 15:30 – 18:00`,
+        where: `Centro Civico San Marco`,
+        access: `Ingresso piano terra · Bagno accessibile`,
+        shuttle: true,
+        free: true
+      },
+      {
+        id: 2,
+        title: `Acquagym Dolce Over 65`,
+        category: `Attività sportive`,
+        when: `Venerdì · 10:00 – 11:00`,
+        where: `Piscina Comunale Nord`,
+        access: `Sollevatore vasca · Assistente dedicato`,
+        shuttle: true,
+        free: true
+      },
+      {
+        id: 3,
+        title: `Visita al Mercato Storico`,
+        category: `Sagre e mercati`,
+        when: `Sabato · 09:30 – 11:30`,
+        where: `Piazza delle Erbe`,
+        access: `Percorso pianeggiante · Punti sosta`,
+        shuttle: true,
+        free: true
+      }
+    ];
+
+    function renderPrototype() {
+      const body = document.getElementById('sim-body');
+      const headerTitle = document.getElementById('sim-header-title');
+      if (!body) return;
+
+      body.style.setProperty('--sim-font-size', `${simState.fontSize}px`);
+
+      ['home', 'eventi', 'profilo'].forEach(t => {
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (navBtn) {
+          navBtn.classList.toggle('active', simState.tab === t || (simState.tab === 'dettaglio' && t === 'eventi'));
+        }
+      });
+
+      const noticeHtml = simState.feedbackMsg
+        ? `<div class="inline-notice ${simState.feedbackAlert ? 'is-alert' : ''}" role="status">${simState.feedbackMsg}</div>`
+        : ``;
+
+      if (simState.tab === 'home') {
+        if (headerTitle) headerTitle.textContent = `Agorà · Home`;
+        const nextEvt = simEvents[0];
+        const isBooked = simState.bookedEvents.includes(nextEvt.id);
+        body.innerHTML = `
+          ${noticeHtml}
+          <div class="inline-notice">
+            <strong>${simState.guestMode ? 'Accesso come Ospite attivo' : 'Accesso registrato (Maria R.)'}</strong><br>
+            <span>Consultazione libera senza SPID o CIE.</span>
+          </div>
+          <div style="font-family: var(--font-headline); font-weight: 700; color: var(--on-surface);">Prossimi eventi in ordine cronologico</div>
+          <article class="phone-event-card">
+            <img class="placeholder-media" src="${makePlaceholderSvg('Centro Civico San Marco')}" alt="Segnaposto visivo per l'evento Torneo di Carte e Merenda">
+            <div class="phone-card-content">
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <span class="chip">Gratuito</span>
+                <span class="chip chip-dark">Navetta disponibile</span>
+              </div>
+              <h4 style="font-size: 1.08em; margin-top: 4px;">${nextEvt.title}</h4>
+              <div style="font-size: 0.88em; color: var(--on-surface-variant);">${nextEvt.when}<br>${nextEvt.where}</div>
+              <button type="button" class="phone-cta" onclick="openEventDetail(${nextEvt.id})" style="margin-top: 6px;">
+                <span>${isBooked ? 'Vedi prenotazione e navetta' : 'Apri dettaglio e navetta'}</span>
+              </button>
+            </div>
+          </article>
+          <button type="button" class="phone-cta-secondary" onclick="switchPhoneTab('eventi')">
+            <span>Esplora tutte le 7 categorie</span>
+          </button>
+        `;
+      } else if (simState.tab === 'eventi') {
+        if (headerTitle) headerTitle.textContent = `Agorà · Eventi`;
+        const cats = [`Tutte`, `Attività di gruppo`, `Attività sportive`, `Sagre e mercati`];
+        const filtered = simState.selectedCategory === 'Tutte'
+          ? simEvents
+          : simEvents.filter(e => e.category === simState.selectedCategory);
+
+        body.innerHTML = `
+          ${noticeHtml}
+          <div>
+            <div style="font-size: 0.85em; font-weight: 600; color: var(--on-surface-variant); margin-bottom: 6px;">Filtra per categoria (Card Sorting):</div>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+              ${cats.map(c => `
+                <button type="button" class="pill-btn ${simState.selectedCategory === c ? 'active' : ''}" style="min-height: 44px; padding: 4px 12px; font-size: 0.8em;" onclick="filterSimEvents('${c}')">${c}</button>
+              `).join('')}
+            </div>
+          </div>
+          ${filtered.map(ev => `
+            <article class="phone-event-card">
+              <img class="placeholder-media" src="${makePlaceholderSvg(ev.category)}" alt="Segnaposto visivo per ${ev.category}">
+              <div class="phone-card-content">
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <span class="chip">${ev.category}</span>
+                  <span class="chip chip-dark">Navetta gratuita</span>
+                </div>
+                <h4 style="font-size: 1.05em;">${ev.title}</h4>
+                <div style="font-size: 0.85em; color: var(--on-surface-variant);">${ev.when} · ${ev.where}</div>
+                <button type="button" class="phone-cta" onclick="openEventDetail(${ev.id})" style="margin-top: 4px;">Apri scheda evento</button>
+              </div>
+            </article>
+          `).join('')}
+        `;
+      } else if (simState.tab === 'dettaglio') {
+        if (headerTitle) headerTitle.textContent = `Agorà · Dettaglio`;
+        const ev = simEvents.find(e => e.id === simState.selectedEventId) || simEvents[0];
+        const isBooked = simState.bookedEvents.includes(ev.id);
+
+        body.innerHTML = `
+          ${noticeHtml}
+          <button type="button" class="phone-cta-secondary" onclick="switchPhoneTab('eventi')">Torna all’elenco eventi</button>
+          <article class="phone-event-card">
+            <img class="placeholder-media" src="${makePlaceholderSvg(ev.where)}" alt="Segnaposto visivo dettaglio evento">
+            <div class="phone-card-content">
+              <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                <span class="chip">Gratuito</span>
+                <span class="chip chip-dark">Accessibile</span>
+              </div>
+              <h4 style="font-size: 1.12em;">${ev.title}</h4>
+              <p style="font-size: 0.88em; color: var(--on-surface-variant); margin: 0;">
+                <strong>Quando:</strong> ${ev.when}<br>
+                <strong>Dove:</strong> ${ev.where}<br>
+                <strong>Accessibilità:</strong> ${ev.access}
+              </p>
+
+              <div style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--outline);">
+                <label for="sim-shuttle-select" style="display: block; font-size: 0.85em; font-weight: 600; margin-bottom: 4px;">Fermata navetta gratuita:</label>
+                <select id="sim-shuttle-select" onchange="setShuttleStop(this.value)" style="width: 100%; min-height: 44px; padding: 6px 10px; border: 1px solid var(--outline); border-radius: var(--rounded); background: var(--background); color: var(--on-surface);">
+                  <option value="Piazza Garibaldi (09:15)" ${simState.shuttleStop === 'Piazza Garibaldi (09:15)' ? 'selected' : ''}>Piazza Garibaldi (09:15)</option>
+                  <option value="Via Roma Farmacia (09:22)" ${simState.shuttleStop === 'Via Roma Farmacia (09:22)' ? 'selected' : ''}>Via Roma Farmacia (09:22)</option>
+                  <option value="Vengo autonomamente" ${simState.shuttleStop === 'Vengo autonomamente' ? 'selected' : ''}>Vengo autonomamente</option>
+                </select>
+              </div>
+
+              ${isBooked ? `
+                <button type="button" class="phone-cta is-cancel" onclick="toggleEventBooking(${ev.id})" style="margin-top: 8px;">Annulla prenotazione</button>
+              ` : `
+                <button type="button" class="phone-cta" onclick="toggleEventBooking(${ev.id})" style="margin-top: 8px;">Conferma iscrizione e navetta</button>
+              `}
+
+              <button type="button" class="phone-cta-secondary" onclick="shareWhatsApp(${ev.id})" style="margin-top: 4px;">Condividi su WhatsApp</button>
+            </div>
+          </article>
+        `;
+      } else if (simState.tab === 'profilo') {
+        if (headerTitle) headerTitle.textContent = `Agorà · Profilo`;
+        body.innerHTML = `
+          ${noticeHtml}
+          <article class="phone-event-card">
+            <div class="phone-card-content">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong style="font-family: var(--font-headline); font-size: 1.05em;">${simState.guestMode ? 'Modalità Ospite' : 'Maria Rossi (Over 65)'}</strong>
+                <span class="chip">${simState.guestMode ? 'Senza SPID' : 'Email'}</span>
+              </div>
+              <p style="font-size: 0.85em; color: var(--on-surface-variant); margin: 4px 0;">
+                Impostazioni, FAQs/Assistenza e Cronologia Iscrizioni sono unificate qui per evitare schermate ridondanti.
+              </p>
+              <button type="button" class="phone-cta-secondary" onclick="toggleGuestMode()">
+                ${simState.guestMode ? 'Simula accesso Email / Biometria' : 'Torna a Modalità Ospite'}
+              </button>
+            </div>
+          </article>
+
+          <article class="phone-event-card">
+            <div class="phone-card-content">
+              <label for="sim-font-range" style="font-size: 0.9em; font-weight: 600;">Dimensione carattere app: ${simState.fontSize} px</label>
+              <input type="range" id="sim-font-range" min="14" max="19" value="${simState.fontSize}" oninput="setSimFontSize(this.value)" style="min-height: 44px;">
+              <div style="font-size: 0.85em; color: var(--on-surface-variant);">
+                Iscrizioni attive: <strong>${simState.bookedEvents.length}</strong> · Supporto telefonico comunale attivo lun–sab.
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+    }
+
+    function switchPhoneTab(tabName) {
+      simState.tab = tabName;
+      simState.feedbackMsg = ``;
+      renderPrototype();
+    }
+
+    function filterSimEvents(cat) {
+      simState.selectedCategory = cat;
+      simState.feedbackMsg = ``;
+      renderPrototype();
+    }
+
+    function openEventDetail(id) {
+      simState.selectedEventId = id;
+      simState.tab = 'dettaglio';
+      simState.feedbackMsg = ``;
+      renderPrototype();
+    }
+
+    function setShuttleStop(val) {
+      simState.shuttleStop = val;
+    }
+
+    function toggleEventBooking(id) {
+      const idx = simState.bookedEvents.indexOf(id);
+      if (idx === -1) {
+        simState.bookedEvents.push(id);
+        simState.feedbackMsg = `Prenotazione confermata con fermata: ${simState.shuttleStop}.`;
+        simState.feedbackAlert = false;
+      } else {
+        simState.bookedEvents.splice(idx, 1);
+        simState.feedbackMsg = `Prenotazione annullata senza costi. Puoi riprenotare quando vuoi.`;
+        simState.feedbackAlert = true;
+      }
+      renderPrototype();
+    }
+
+    function shareWhatsApp(id) {
+      const ev = simEvents.find(e => e.id === id);
+      const name = ev ? ev.title : `Evento Agorà`;
+      simState.feedbackMsg = `Link diretto preparato per WhatsApp: "${name}" con orario e fermata navetta.`;
+      simState.feedbackAlert = false;
+      renderPrototype();
+    }
+
+    function toggleGuestMode() {
+      simState.guestMode = !simState.guestMode;
+      simState.feedbackMsg = simState.guestMode
+        ? `Modalità Ospite attivata: nessuna password richiesta.`
+        : `Accesso completato tramite email/biometria (senza SPID/CIE).`;
+      simState.feedbackAlert = false;
+      renderPrototype();
+    }
+
+    function setSimFontSize(val) {
+      simState.fontSize = Number(val) || 15;
+      const body = document.getElementById('sim-body');
+      if (body) body.style.setProperty('--sim-font-size', `${simState.fontSize}px`);
+      const lbl = document.querySelector('label[for="sim-font-range"]');
+      if (lbl) lbl.textContent = `Dimensione carattere app: ${simState.fontSize} px`;
+    }
+
+    function runPrototypeTask(tabTarget, btn) {
+      document.querySelectorAll('#prototipo .task-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      if (tabTarget === 'dettaglio') {
+        simState.selectedEventId = 1;
+      }
+      simState.tab = tabTarget;
+      simState.feedbackMsg = ``;
+      renderPrototype();
+    }
+
+    // Inizializzazione e Scroll Reveal
+    document.addEventListener('DOMContentLoaded', () => {
+      renderSurveyChart('demo');
+      selectCategory('aperto', document.querySelector('#architettura .cat-btn'));
+      renderPrototype();
+
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      }
+
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries, obs) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+        reveals.forEach(el => observer.observe(el));
+      } else {
+        reveals.forEach(el => el.classList.add('is-visible'));
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>Card.Ly — Case Study UX | Gestione Collezioni TCG Multi-Gioco</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Kdam+Thmor+Pro&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js" defer></script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Palette Ufficiale Card.Ly su impianto Nocturne */
+      --background: #0C4030;               /* Verde Scuro: sfondo primario */
+      --surface-container-low: #093225;    /* Pozzo incassato per codice e simulatore */
+      --surface-container: #175442;        /* Verde Scuro 2: superfici secondarie e card */
+      --surface-container-high: #1E6953;   /* Livello hover / stato attivo */
+
+      /* Testo */
+      --on-surface: #F5FBF9;               /* Off White: titoli e corpo ad alto contrasto */
+      --on-surface-variant: #BEDAD0;       /* Salvia chiaro per sottotitoli e didascalie (>= 6:1) */
+
+      /* Bordi e separatori */
+      --outline: #AE8D4A;                  /* Oro: bordi forti e accenti */
+      --outline-variant: #296E59;          /* Verde medio per divisori sottili */
+
+      /* Accenti */
+      --primary: #AE8D4A;                  /* Oro: accento primario azioni e focalizzazioni */
+      --on-primary: #062118;               /* Smeraldo profondissimo su Oro (>= 4.8:1) */
+      --primary-container: #2B3B28;        /* Contenitore scuro con sfumatura oro */
+      --on-primary-container: #DAC9A7;     /* Oro 2 su container */
+      --secondary: #7BB09D;                /* Verde salvia per icone e contesti */
+      --tertiary: #DAC9A7;                 /* Oro 2: accento secondario testi oro e selezioni (>= 5.4:1) */
+      --error: #F28B82;                    /* Corallo chiaro accessibile su verde scuro */
+      --on-error: #1F0908;
+
+      /* Serie dati */
+      --data-1: #AE8D4A;                   /* Oro */
+      --data-2: #DAC9A7;                   /* Oro 2 */
+      --data-3: #6EE7B7;                   /* Menta brillante */
+      --data-4: #93C5FD;                   /* Azzurro cielo */
+      --data-context: #357A65;             /* Serie di contesto / griglie */
+
+      /* Font: Kdam Thmor Pro richiesto per titoli ed elementi UI */
+      --font-headline: 'Kdam Thmor Pro', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Forme: angoli ammorbiditi stile carte TCG */
+      --rounded: 0.625rem;
+      --rounded-lg: 1rem;
+      --rounded-card: 1.125rem;
+      --rounded-full: 9999px;
+
+      /* Effetti e trattamenti Nocturne + Card.Ly */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --hairline-gold: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+      --panel-highlight: inset 0 1px 0 rgba(245, 251, 249, 0.08);
+      --card-shadow: 0 14px 32px rgba(4, 24, 18, 0.42);
+      --brass-glow: radial-gradient(circle at 86% 12%, rgba(218, 201, 167, 0.14), transparent 48%);
+      --emerald-glow: radial-gradient(circle at 12% 78%, rgba(23, 84, 66, 0.65), transparent 55%);
+      --gold-tint: color-mix(in srgb, var(--primary) 18%, transparent);
+      --gold2-tint: color-mix(in srgb, var(--tertiary) 14%, transparent);
+      --surface-tint: color-mix(in srgb, var(--surface-container-high) 55%, transparent);
+      --scrim-soft: rgba(6, 33, 24, 0.72);
+      --heading-tracking: -0.01em;
+      --label-tracking: 0.07em;
+
+      /* 3. Token condivisi (Design Foundation) */
+      --positive: #6EE7B7;
+      --warning: #FCD34D;
+      --focus: #DAC9A7;
+
+      /* Scala tipografica (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 4vw, 4.4rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spaziatura (base 4pt) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Griglia principale */
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Tipografia */
+    h1, h2, h3, h4, .ui-font {
+      font-family: var(--font-headline);
+      letter-spacing: var(--heading-tracking);
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .display-title {
+      font-size: var(--display-size);
+      line-height: 1.05;
+      font-weight: 400;
+    }
+
+    .section-title {
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      font-weight: 400;
+    }
+
+    .card-title {
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      font-weight: 400;
+    }
+
+    .deck-gold {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .prose-muted {
+      color: var(--on-surface-variant);
+    }
+
+    /* Trattamenti Nocturne x Card.Ly */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-card);
+      padding: var(--space-lg);
+    }
+
+    .panel-gold {
+      background: var(--surface-container);
+      border: var(--hairline-gold);
+      box-shadow: var(--panel-highlight), var(--card-shadow);
+      border-radius: var(--rounded-card);
+      padding: var(--space-lg);
+    }
+
+    .observation-well {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--gold2-tint);
+      color: var(--tertiary);
+      border: var(--hairline-gold);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-headline);
+      font-size: var(--label-size);
+      letter-spacing: 0.04em;
+    }
+
+    /* Hero Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow), var(--emerald-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-2xl) var(--space-lg) var(--space-xl);
+    }
+
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: center;
+    }
+
+    .hero-tagline {
+      font-family: var(--font-headline);
+      font-size: clamp(1.15rem, 1rem + 0.6vw, 1.45rem);
+      color: var(--tertiary);
+      margin-top: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .meta-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .meta-tile-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+    .meta-tile-value {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      color: var(--on-surface);
+      line-height: 1.35;
+    }
+
+    /* Indice rapido del Case Study */
+    .toc-strip {
+      max-width: 1180px;
+      margin: var(--space-xl) auto 0;
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .toc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-family: var(--font-headline);
+      font-size: 0.9rem;
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .toc-link:hover {
+      background: var(--surface-container);
+      border-color: var(--primary);
+      color: var(--tertiary);
+      transform: translateY(-1px);
+    }
+    .toc-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Sezioni narrative */
+    .case-section {
+      display: grid;
+      gap: var(--space-lg);
+      scroll-margin-top: var(--space-lg);
+    }
+
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+      border-left: 3px solid var(--primary);
+      padding-left: var(--space-md);
+    }
+
+    /* Griglie adattive */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .two-col-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Pulsanti UI in Kdam Thmor Pro */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: var(--hairline);
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      border: var(--hairline-gold);
+    }
+    .btn-secondary:hover,
+    .btn-secondary.is-active {
+      background: var(--gold-tint);
+      color: var(--tertiary);
+      border-color: var(--tertiary);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Sezione 2: Matrice Competitor */
+    .table-scroll {
+      overflow-x: auto;
+      border-radius: var(--rounded-lg);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+      padding: var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container);
+    }
+    td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+      font-size: 0.95rem;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .row-highlight {
+      background: var(--gold-tint);
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .tcg-pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .tcg-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      border: var(--hairline-gold);
+      font-family: var(--font-headline);
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+
+    /* Sezione 3: Sondaggio & Grafico a barre */
+    .kpi-band {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container);
+      border: var(--hairline-gold);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-card);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .kpi-number {
+      font-family: var(--font-headline);
+      font-size: clamp(2rem, 1.5rem + 1.5vw, 2.75rem);
+      line-height: 1.05;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .survey-bars {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .survey-row {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+    .survey-row:hover {
+      border-color: var(--primary);
+    }
+    .survey-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+    .survey-feature-name {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      color: var(--on-surface);
+    }
+    .survey-pct {
+      font-family: var(--font-label);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track {
+      width: 100%;
+      height: 12px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-full);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--tertiary) 100%);
+      border-radius: var(--rounded-full);
+      transition: width var(--dur-long) var(--ease-out);
+    }
+    .survey-decision {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Sezione 4: Architettura + Simulatore Mobile Interattivo Card.Ly */
+    .ia-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .ia-steps {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .ia-step-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-card);
+      padding: var(--space-md) var(--space-lg);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+    }
+    .ia-step-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .ia-step-btn.is-active {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+      box-shadow: 0 0 0 1px var(--tertiary), var(--card-shadow);
+    }
+    .ia-step-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .ia-step-title {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      color: var(--on-surface);
+    }
+    .ia-step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      background: var(--gold2-tint);
+      padding: 2px var(--space-sm);
+      border-radius: var(--rounded);
+    }
+
+    /* Device Frame Card.Ly */
+    .phone-frame {
+      background: var(--surface-container-low);
+      border: 2px solid var(--outline);
+      border-radius: 2rem;
+      padding: var(--space-md);
+      box-shadow: var(--card-shadow), var(--panel-highlight);
+      max-width: 390px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 580px;
+      gap: var(--space-sm);
+    }
+    .phone-statusbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 var(--space-xs) var(--space-xs);
+      border-bottom: var(--hairline);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--tertiary);
+    }
+    .phone-viewport {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+      min-height: 440px;
+    }
+    .phone-bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-xs);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-xs);
+    }
+    .phone-nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-height: 44px;
+      padding: var(--space-xs);
+      border: none;
+      border-radius: var(--rounded);
+      background: transparent;
+      color: var(--on-surface-variant);
+      font-family: var(--font-headline);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .phone-nav-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .phone-nav-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    /* Controlli dentro lo smartphone simulato */
+    .app-input-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .app-label {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--tertiary);
+    }
+    .app-input, .app-select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9rem;
+    }
+    .app-select {
+      padding-right: var(--space-xl);
+    }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mini-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+    .tcg-mini-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      display: grid;
+      gap: var(--space-xs);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .tcg-mini-card:hover {
+      border-color: var(--primary);
+    }
+    .tcg-mini-list-item {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Card Placeholder SVG Showcase */
+    .tcg-placeholder-art {
+      width: 100%;
+      aspect-ratio: 63 / 88;
+      max-height: 150px;
+      border-radius: var(--rounded);
+      border: var(--hairline-gold);
+      background: var(--surface-container-low);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .tcg-placeholder-art svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Sezione 5: Design System Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(185px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .swatch-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-card);
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: 92px 1fr;
+      cursor: pointer;
+      text-align: left;
+      padding: 0;
+      color: var(--on-surface);
+      transition: transform var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .swatch-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--tertiary);
+    }
+    .swatch-color-bg { background: var(--background); border-bottom: var(--hairline); }
+    .swatch-color-surf { background: var(--surface-container); border-bottom: var(--hairline); }
+    .swatch-color-offwhite { background: var(--on-surface); border-bottom: var(--hairline); }
+    .swatch-color-oro { background: var(--primary); border-bottom: var(--hairline); }
+    .swatch-color-oro2 { background: var(--tertiary); border-bottom: var(--hairline); }
+
+    .swatch-body {
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .swatch-hex {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      color: var(--tertiary);
+    }
+    .copy-feedback {
+      min-height: 1.5rem;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+    }
+
+    /* Sezione 6: Usability Test Interactive Tabs/Selector (contenuto inline, no nascondere) */
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .task-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-card);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+      box-shadow: var(--panel-highlight);
+    }
+    .task-card.is-highlighted {
+      border-color: var(--tertiary);
+      box-shadow: 0 0 0 1px var(--tertiary), var(--card-shadow);
+    }
+    .status-pass {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--positive);
+      background: color-mix(in srgb, var(--positive) 12%, transparent);
+      border: 1px solid color-mix(in srgb, var(--positive) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Sezione 7: Roadmap & Footer */
+    .roadmap-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .roadmap-item {
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-card);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+
+    .site-footer {
+      border-top: var(--hairline);
+      padding: var(--space-xl) var(--space-lg);
+      max-width: 1180px;
+      margin: var(--space-xl) auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+      color: var(--on-surface-variant);
+      font-size: 0.9rem;
+    }
+
+    /* Animazione reveal on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-inner,
+      .two-col-split,
+      .ia-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .hero-header {
+        padding: var(--space-xl) var(--space-md) var(--space-lg);
+      }
+      .hero-meta-grid {
+        grid-template-columns: 1fr;
+      }
+      .btn-group {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. HERO & CONTESTO DEL PROGETTO -->
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div>
+        <p class="deck-gold">UX Case Study &bull; Applicazione Mobile Multi-Gioco</p>
+        <h1 class="display-title">Card.Ly</h1>
+        <p class="hero-tagline">“Never lose track of your TCG card collection”</p>
+        <p class="prose prose-muted">
+          Progettazione centrata sull’utente di un’app mobile unica per collezionisti e giocatori di Trading Card Game. Dalla ricerca sul campo in ludoteca al prototipo high-fidelity in Figma validato con il 100% di completamento nei test di usabilità.
+        </p>
+        <div class="tcg-pill-row" aria-label="Giochi supportati">
+          <span class="tcg-pill">Magic: The Gathering</span>
+          <span class="tcg-pill">Pokémon</span>
+          <span class="tcg-pill">Yu-Gi-Oh!</span>
+          <span class="tcg-pill">One Piece</span>
+        </div>
+      </div>
+
+      <div class="hero-meta-grid" aria-label="Metadati del progetto">
+        <div class="meta-tile">
+          <div class="meta-tile-label">Contesto</div>
+          <div class="meta-tile-value">Progetto universitario</div>
+        </div>
+        <div class="meta-tile">
+          <div class="meta-tile-label">Team di progetto</div>
+          <div class="meta-tile-value">3 studenti (A. Mancosu, M. Morandi, M. Saligari)</div>
+        </div>
+        <div class="meta-tile">
+          <div class="meta-tile-label">Deliverable</div>
+          <div class="meta-tile-value">Prototipo high fidelity in Figma &amp; UX Design Report</div>
+        </div>
+        <div class="meta-tile">
+          <div class="meta-tile-label">Piattaforma target</div>
+          <div class="meta-tile-value">Applicazione Mobile (iOS / Android)</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="toc-strip" aria-label="Indice delle sezioni del case study">
+      <a class="toc-link" href="#problema"><span class="toc-num">01</span> Problema &amp; Obiettivo</a>
+      <a class="toc-link" href="#ricerca"><span class="toc-num">02</span> Needfinding &amp; Sondaggio</a>
+      <a class="toc-link" href="#architettura"><span class="toc-num">03</span> Architettura &amp; Prototipo</a>
+      <a class="toc-link" href="#design-system"><span class="toc-num">04</span> Design System</a>
+      <a class="toc-link" href="#usability"><span class="toc-num">05</span> Usability Test</a>
+      <a class="toc-link" href="#risultati"><span class="toc-num">06</span> Risultati &amp; Sviluppi</a>
+    </nav>
+  </header>
+
+  <main class="page-grid">
+
+    <!-- 2. PRESENTAZIONE DEL PROBLEMA E OBIETTIVO -->
+    <section id="problema" class="case-section reveal">
+      <div class="section-header">
+        <span class="deck-gold">01 &bull; Il Contesto e il Problema</span>
+        <h2 class="section-title">Un unico hub contro la frammentazione delle app TCG</h2>
+      </div>
+
+      <div class="two-col-split">
+        <div class="panel">
+          <h3 class="card-title">Le difficoltà di collezionisti e giocatori</h3>
+          <p class="prose">
+            Chi gioca o colleziona titoli come <em>Magic: The Gathering</em>, <em>Pokémon</em>, <em>Yu-Gi-Oh!</em> e <em>One Piece</em> accumula spesso raccolte che superano le migliaia di carte. Catalogare rapidamente nuove espansioni, evitare duplicati accidentali e monitorare il valore economico diventa complesso.
+          </p>
+          <p class="prose prose-muted">
+            Le soluzioni esistenti sul mercato sono frammentate su un singolo gioco — come <em>Dragon Shield MTG Card Manager</em> o <em>Moxfield</em> per Magic e <em>Limitless</em> per Pokémon e One Piece — oppure limitate da bug, interfacce poco intuitive e strumenti di ricerca inefficaci.
+          </p>
+          <div class="observation-well">
+            <span class="deck-gold">Obiettivo del progetto</span>
+            <p class="prose">
+              Creare un’applicazione mobile multi-gioco intuitiva e centralizzata con <strong>scannerizzazione istantanea da fotocamera</strong>, organizzazione in <strong>cartelle e mazzi personalizzati</strong> e tracciamento del valore di mercato in tempo reale tramite integrazione con <em>Cardmarket</em> e <em>TCGPlayer</em>.
+            </p>
+          </div>
+        </div>
+
+        <div class="panel-gold">
+          <div class="survey-row-top">
+            <h3 class="card-title">Analisi Competitor &amp; Posizionamento</h3>
+            <div class="btn-group" role="group" aria-label="Filtra vista competitor">
+              <button type="button" class="btn btn-secondary is-active" id="comp-btn-all" onclick="filterCompetitors('all')">Tutti</button>
+              <button type="button" class="btn btn-secondary" id="comp-btn-multi" onclick="filterCompetitors('multi')">Solo Multi-Gioco</button>
+            </div>
+          </div>
+          <p class="prose prose-muted">Confronto diretto emerso nella fase di pitch iniziale e dalle interviste sul campo.</p>
+
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Applicazione</th>
+                  <th>Copertura TCG</th>
+                  <th>Scanner &amp; Valore</th>
+                  <th>Cartelle &amp; Mazzi</th>
+                </tr>
+              </thead>
+              <tbody id="competitor-tbody">
+                <tr class="row-highlight" data-multi="true">
+                  <td><strong>Card.Ly</strong></td>
+                  <td>Multi-gioco (MTG, Pokémon, Yu-Gi-Oh!, One Piece)</td>
+                  <td>Scanner rapido + Cardmarket &amp; TCGPlayer</td>
+                  <td>Cartelle, Mazzi, Wishlist</td>
+                </tr>
+                <tr data-multi="false">
+                  <td>Dragon Shield MTG</td>
+                  <td>Solo Magic: The Gathering</td>
+                  <td>Scanner + prezzi</td>
+                  <td>Solo inventario MTG</td>
+                </tr>
+                <tr data-multi="false">
+                  <td>Moxfield</td>
+                  <td>Solo Magic: The Gathering</td>
+                  <td>Nessun focus scanner mobile</td>
+                  <td>Deckbuilding MTG</td>
+                </tr>
+                <tr data-multi="false">
+                  <td>Limitless</td>
+                  <td>Solo Pokémon e One Piece</td>
+                  <td>Dati tornei e liste</td>
+                  <td>Mazzi competitivi</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. RICERCA UTENTE & NEEDFINDING -->
+    <section id="ricerca" class="case-section reveal">
+      <div class="section-header">
+        <span class="deck-gold">02 &bull; Ricerca Utente &amp; Needfinding</span>
+        <h2 class="section-title">L’81,1% degli appassionati chiede una gestione multi-gioco</h2>
+      </div>
+
+      <div class="kpi-band">
+        <div class="kpi-card">
+          <span class="deck-gold">Interviste in ludoteca</span>
+          <div class="kpi-number">5</div>
+          <p class="prose-muted">Partecipanti sul campo tra collezionisti, giocatori competitivi e commercianti/trader.</p>
+        </div>
+        <div class="kpi-card">
+          <span class="deck-gold">Sondaggio quantitativo</span>
+          <div class="kpi-number">41</div>
+          <p class="prose-muted">Risposte raccolte nelle community TCG online tramite Moduli Google.</p>
+        </div>
+        <div class="kpi-card">
+          <span class="deck-gold">Domanda multi-gioco</span>
+          <div class="kpi-number">81,1%</div>
+          <p class="prose-muted">Utenti interessati a un’unica app mobile per catalogare tutti i TCG posseduti.</p>
+        </div>
+      </div>
+
+      <div class="two-col-split">
+        <div class="panel">
+          <h3 class="card-title">Evidenze dalle Interviste Qualitative</h3>
+          <p class="prose">
+            Recandoci in una ludoteca locale, abbiamo intervistato 5 clienti abituali con profili complementari per validare le ipotesi iniziali:
+          </p>
+          <ul>
+            <li><strong>Collezionisti:</strong> accumulano migliaia di carte, cercano un modo veloce per individuare le carte mancanti nelle espansioni.</li>
+            <li><strong>Giocatori competitivi:</strong> partecipano a tornei e vogliono ordinare rapidamente per costi, rarità ed effetti.</li>
+            <li><strong>Commercianti / Trader:</strong> monitorano costantemente i prezzi di mercato tra fiere, negozi fisici e Cardmarket.</li>
+          </ul>
+          <div class="observation-well">
+            <span class="deck-gold">Pain Point Principali</span>
+            <p class="prose-muted">
+              Costo elevato delle carte, difficoltà nel tenere traccia di raccolte molto estese e limiti delle app attuali (bug, interfacce poco intuitive, assenza di gestione multi-gioco).
+            </p>
+          </div>
+        </div>
+
+        <div class="panel-gold">
+          <div class="survey-row-top">
+            <h3 class="card-title">Gradimento Funzionalità nel Sondaggio (n = 41)</h3>
+            <div class="btn-group" role="group" aria-label="Ordina risultati sondaggio">
+              <button type="button" class="btn btn-secondary is-active" id="sort-btn-pct" onclick="renderSurvey('pct')">Per Gradimento</button>
+              <button type="button" class="btn btn-secondary" id="sort-btn-flow" onclick="renderSurvey('flow')">Per Flusso App</button>
+            </div>
+          </div>
+          <p class="prose prose-muted">
+            Le percentuali raccolte hanno guidato direttamente cosa implementare nel prototipo e con quale priorità.
+          </p>
+
+          <div id="survey-bars-container" class="survey-bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ARCHITETTURA DELL'INFORMAZIONE & 4 SEZIONI DELL'APP -->
+    <section id="architettura" class="case-section reveal">
+      <div class="section-header">
+        <span class="deck-gold">03 &bull; Architettura dell’Informazione</span>
+        <h2 class="section-title">Quattro sezioni essenziali su Bottom Navigation Bar</h2>
+      </div>
+
+      <p class="prose prose-muted">
+        Per garantire immediatezza d’uso su smartphone anche in ludoteca o durante uno scambio, l’app è organizzata in 4 schermate primarie. Seleziona una sezione qui sotto o interagisci direttamente con il simulatore Figma interattivo accanto.
+      </p>
+
+      <div class="ia-layout">
+        <div class="ia-steps" role="list" aria-label="Sezioni dell'applicazione Card.Ly">
+          <button type="button" class="ia-step-btn is-active" id="ia-btn-home" onclick="switchAppScreen('home')">
+            <div class="ia-step-head">
+              <span class="ia-step-title">Home / Collection</span>
+              <span class="ia-step-num">01</span>
+            </div>
+            <p class="prose-muted">Dashboard principale con accesso immediato ai singoli giochi, alle cartelle personalizzate (Deck, Wishlist) e allo storico delle scansioni più recenti.</p>
+          </button>
+
+          <button type="button" class="ia-step-btn" id="ia-btn-scan" onclick="switchAppScreen('scan')">
+            <div class="ia-step-head">
+              <span class="ia-step-title">Scan</span>
+              <span class="ia-step-num">02</span>
+            </div>
+            <p class="prose-muted">Inquadratura della carta fisica tramite fotocamera con riconoscimento istantaneo, scheda dettagliata (<em>Card Info</em>) e aggiunta in un tap alla libreria o a una cartella.</p>
+          </button>
+
+          <button type="button" class="ia-step-btn" id="ia-btn-search" onclick="switchAppScreen('search')">
+            <div class="ia-step-head">
+              <span class="ia-step-title">Search</span>
+              <span class="ia-step-num">03</span>
+            </div>
+            <p class="prose-muted">Ricerca globale per nome, codice o espansione con doppia modalità di visualizzazione alternabile tra <strong>Griglia</strong> (focus copertine) e <strong>Lista</strong> (dati di mercato e dettagli).</p>
+          </button>
+
+          <button type="button" class="ia-step-btn" id="ia-btn-settings" onclick="switchAppScreen('settings')">
+            <div class="ia-step-head">
+              <span class="ia-step-title">Settings</span>
+              <span class="ia-step-num">04</span>
+            </div>
+            <p class="prose-muted">Personalizzazione della lingua e del layout predefinito (griglia/lista), esportazione file compatibili con altri siti e backup cloud per il cambio dispositivo.</p>
+          </button>
+        </div>
+
+        <!-- SIMULATORE INTERATTIVO PROTOTIPO CARD.LY -->
+        <div class="phone-frame" aria-label="Simulatore interattivo del prototipo Card.Ly">
+          <div class="phone-statusbar">
+            <span>CARD.LY &bull; FIGMA SIM</span>
+            <span id="phone-active-label">01 / HOME</span>
+          </div>
+
+          <div id="phone-viewport" class="phone-viewport">
+            <!-- Popolato via JS in base alla schermata attiva -->
+          </div>
+
+          <nav class="phone-bottom-nav" aria-label="Navigazione inferiore simulatore Card.Ly">
+            <button type="button" class="phone-nav-btn is-active" id="nav-sim-home" onclick="switchAppScreen('home')">
+              <i data-lucide="library" aria-hidden="true"></i>
+              <span>Home</span>
+            </button>
+            <button type="button" class="phone-nav-btn" id="nav-sim-scan" onclick="switchAppScreen('scan')">
+              <i data-lucide="scan-line" aria-hidden="true"></i>
+              <span>Scan</span>
+            </button>
+            <button type="button" class="phone-nav-btn" id="nav-sim-search" onclick="switchAppScreen('search')">
+              <i data-lucide="search" aria-hidden="true"></i>
+              <span>Search</span>
+            </button>
+            <button type="button" class="phone-nav-btn" id="nav-sim-settings" onclick="switchAppScreen('settings')">
+              <i data-lucide="settings" aria-hidden="true"></i>
+              <span>Settings</span>
+            </button>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. DESIGN SYSTEM -->
+    <section id="design-system" class="case-section reveal">
+      <div class="section-header">
+        <span class="deck-gold">04 &bull; Design System Ufficiale</span>
+        <h2 class="section-title">Palette Dark Mode da tavolo da gioco, Kdam Thmor Pro e geometrie TCG</h2>
+      </div>
+
+      <p class="prose prose-muted">
+        L’interfaccia richiama i tappetini da gioco delle ludoteche: toni profondi di verde scuro per ridurre l’affaticamento visivo e far risaltare le illustrazioni delle carte, con accenti oro per guidare le azioni primarie. Clicca su un campione colore per copiare il codice HEX.
+      </p>
+
+      <div class="swatch-grid">
+        <button type="button" class="swatch-card" onclick="copyHex('#0C4030', 'Verde Scuro')">
+          <div class="swatch-color-bg"></div>
+          <div class="swatch-body">
+            <span class="ui-font">Verde Scuro</span>
+            <span class="swatch-hex">#0C4030</span>
+            <span class="prose-muted">Sfondo primario: riduce il carico visivo e fa emergere le carte.</span>
+          </div>
+        </button>
+
+        <button type="button" class="swatch-card" onclick="copyHex('#175442', 'Verde Scuro 2')">
+          <div class="swatch-color-surf"></div>
+          <div class="swatch-body">
+            <span class="ui-font">Verde Scuro 2</span>
+            <span class="swatch-hex">#175442</span>
+            <span class="prose-muted">Superfici secondarie, container, riquadri e livelli di profondità.</span>
+          </div>
+        </button>
+
+        <button type="button" class="swatch-card" onclick="copyHex('#F5FBF9', 'Off White')">
+          <div class="swatch-color-offwhite"></div>
+          <div class="swatch-body">
+            <span class="ui-font">Off White</span>
+            <span class="swatch-hex">#F5FBF9</span>
+            <span class="prose-muted">Tipografia principale ad elevato contrasto su fondo scuro.</span>
+          </div>
+        </button>
+
+        <button type="button" class="swatch-card" onclick="copyHex('#AE8D4A', 'Oro')">
+          <div class="swatch-color-oro"></div>
+          <div class="swatch-body">
+            <span class="ui-font">Oro</span>
+            <span class="swatch-hex">#AE8D4A</span>
+            <span class="prose-muted">Accento primario riservato alle CTA e alle azioni principali.</span>
+          </div>
+        </button>
+
+        <button type="button" class="swatch-card" onclick="copyHex('#DAC9A7', 'Oro 2')">
+          <div class="swatch-color-oro2"></div>
+          <div class="swatch-body">
+            <span class="ui-font">Oro 2</span>
+            <span class="swatch-hex">#DAC9A7</span>
+            <span class="prose-muted">Tonalità dorata chiara per dettagli secondari e stati di selezione.</span>
+          </div>
+        </button>
+      </div>
+      <div id="copy-feedback" class="copy-feedback" aria-live="polite"></div>
+
+      <div class="card-grid">
+        <div class="panel">
+          <span class="deck-gold">Tipografia &amp; Font UI</span>
+          <h3 class="card-title">Kdam Thmor Pro</h3>
+          <p class="prose prose-muted">
+            Carattere dal taglio squadrato e contemporaneo, scelto per garantire immediata leggibilità su titoli di sezione, prezzi di mercato (€ 14,50), valute e codici espansione (DSK-0142).
+          </p>
+          <div class="observation-well">
+            <div class="ui-font">Aa Bb Cc 0123456789 &bull; € 24,90 &bull; DSK #108</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <span class="deck-gold">Geometrie &amp; Componenti</span>
+          <h3 class="card-title">Angoli ammorbiditi e modulo Carta</h3>
+          <p class="prose prose-muted">
+            Tutti i contenitori riprendono gli angoli arrotondati delle carte fisiche collezionabili. La navigazione inferiore resta fissa, mentre la vista di catalogo alterna Griglia (copertine) e Lista (valori).
+          </p>
+          <div class="tcg-placeholder-art" aria-label="Schema visivo carta TCG placeholder Card.Ly">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 250" role="img" aria-label="Placeholder proporzioni carta TCG">
+              <rect x="6" y="6" width="168" height="238" rx="14" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="2.5"/>
+              <rect x="16" y="16" width="148" height="24" rx="6" fill="var(--background)" stroke="var(--tertiary)" stroke-width="1"/>
+              <text x="24" y="32" fill="var(--on-surface)" font-family="Kdam Thmor Pro, sans-serif" font-size="11">CARD PLACEHOLDER</text>
+              <rect x="16" y="48" width="148" height="106" rx="8" fill="var(--surface-container-low)" stroke="var(--primary)" stroke-width="1.2"/>
+              <circle cx="90" cy="101" r="28" fill="none" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <polygon points="90,78 106,101 90,124 74,101" fill="none" stroke="var(--primary)" stroke-width="2"/>
+              <rect x="16" y="164" width="148" height="52" rx="6" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1"/>
+              <line x1="24" y1="180" x2="150" y2="180" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round"/>
+              <line x1="24" y1="194" x2="128" y2="194" stroke="var(--on-surface-variant)" stroke-width="2" stroke-linecap="round"/>
+              <text x="24" y="232" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="10">R:16px &bull; RATIO 63:88</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. USABILITY TEST (STEVE KRUG) -->
+    <section id="usability" class="case-section reveal">
+      <div class="section-header">
+        <span class="deck-gold">05 &bull; Test di Usabilità</span>
+        <h2 class="section-title">Metodo Steve Krug (Think Aloud) con 100% di completamento</h2>
+      </div>
+
+      <div class="panel">
+        <div class="two-col-split">
+          <div>
+            <h3 class="card-title">Protocollo &amp; Partecipanti</h3>
+            <p class="prose">
+              Lo usability test è stato condotto sul prototipo ad alta fedeltà in Figma coinvolgendo <strong>3 clienti abituali di una ludoteca</strong>. Seguendo lo script di <strong>Steve Krug</strong>, i partecipanti sono stati messi a proprio agio, rassicurati sul fatto che eventuali errori dipendono dall’interfaccia e invitati a verbalizzare ogni pensiero ad alta voce (<em>think aloud</em>).
+            </p>
+          </div>
+          <div class="observation-well">
+            <span class="deck-gold">Prova dal vivo nel simulatore</span>
+            <p class="prose-muted">
+              Puoi eseguire i 3 task reali del test direttamente nel simulatore qui sopra oppure cliccare su un task qui sotto per aprire la schermata corrispondente.
+            </p>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" onclick="runTestScenario(1)">Prova Task 1 (Scan)</button>
+              <button type="button" class="btn btn-secondary" onclick="runTestScenario(2)">Prova Task 2 (Pikachu Lista)</button>
+              <button type="button" class="btn btn-secondary" onclick="runTestScenario(3)">Prova Task 3 (Duskmourn A–Z)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="task-grid">
+        <article class="task-card" id="task-card-1">
+          <div class="survey-row-top">
+            <span class="deck-gold">Task 01</span>
+            <span class="status-pass">100% Successo</span>
+          </div>
+          <h3 class="card-title">Scansione &amp; Card Info</h3>
+          <p class="prose"><em>“Scannerizza una carta e visualizzane le informazioni.”</em></p>
+          <p class="prose-muted">
+            Tutti i partecipanti hanno completato il flusso senza difficoltà, apprezzando la rapidità di aggiunta alla collezione nella schermata <em>Card Info</em>.
+          </p>
+          <div class="observation-well">
+            <span class="deck-gold">Insight emerso</span>
+            <p class="prose-muted">Richiesta la possibilità di cliccare sull’immagine della carta per visualizzarla ingrandita a schermo intero.</p>
+          </div>
+        </article>
+
+        <article class="task-card" id="task-card-2">
+          <div class="survey-row-top">
+            <span class="deck-gold">Task 02</span>
+            <span class="status-pass">100% Successo</span>
+          </div>
+          <h3 class="card-title">Ricerca &amp; Cambio Vista</h3>
+          <p class="prose"><em>“Cerca ‘Pikachu’ e visualizza i risultati in modalità ‘lista’.”</em></p>
+          <p class="prose-muted">
+            Task superato da tutti i partecipanti, con una lieve esitazione sul secondo step per chi ha meno familiarità con le icone standard di switch griglia/lista.
+          </p>
+          <div class="observation-well">
+            <span class="deck-gold">Insight emerso</span>
+            <p class="prose-muted">Consigliato un ordinamento basato sulla popolarità/utilizzo della carta, molto utile per i giocatori.</p>
+          </div>
+        </article>
+
+        <article class="task-card" id="task-card-3">
+          <div class="survey-row-top">
+            <span class="deck-gold">Task 03</span>
+            <span class="status-pass">100% Successo</span>
+          </div>
+          <h3 class="card-title">Filtering &amp; Sorting</h3>
+          <p class="prose"><em>“Apri la collezione ‘Magic’ e filtrala sull’espansione ‘Duskmourn’ in ordine alfabetico.”</em></p>
+          <p class="prose-muted">
+            Percorso giudicato intuitivo dal punto di vista del collezionista, con completamento rapido e senza blocchi.
+          </p>
+          <div class="observation-well">
+            <span class="deck-gold">Insight emerso</span>
+            <p class="prose-muted">Necessità di filtri combinati specifici per il gioco (es. filtrare per colore + ordinamento alfabetico insieme).</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 7. RISULTATI, TAKEAWAY E SVILUPPI FUTURI -->
+    <section id="risultati" class="case-section reveal">
+      <div class="section-header">
+        <span class="deck-gold">06 &bull; Risultati, Takeaway &amp; Sviluppi Futuri</span>
+        <h2 class="section-title">Validazione dell’esperienza multi-gioco e prossimi passi</h2>
+      </div>
+
+      <div class="panel-gold">
+        <div class="two-col-split">
+          <div>
+            <h3 class="card-title">Conclusioni del Case Study</h3>
+            <p class="prose">
+              Il tasso di completamento del <strong>100% su tutti i task chiave</strong> conferma la solidità dell’architettura a 4 sezioni e l’efficacia visiva della dark mode verde/oro. Inoltre, l’<strong>81,1% di interesse multi-gioco</strong> emerso dal sondaggio iniziale ha trovato conferma concreta nella semplicità di passaggio tra collezioni di franchise diversi all’interno della stessa libreria.
+            </p>
+          </div>
+          <div class="observation-well">
+            <span class="deck-gold">Takeaway Principale</span>
+            <p class="prose">
+              Collezionisti e giocatori condividono lo stesso bisogno di catalogazione rapida, ma richiedono lenti diverse: i collezionisti privilegiano espansioni e copertine, i giocatori effetti, costi e popolarità competitiva.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="roadmap-list" aria-label="Sviluppi futuri identificati dai test">
+        <div class="roadmap-item">
+          <span class="badge">Step 01</span>
+          <h3 class="card-title">Zoom a schermo intero</h3>
+          <p class="prose-muted">Permettere il tap sull’illustrazione della carta nella vista <em>Card Info</em> per ispezionarla a pieno schermo.</p>
+        </div>
+        <div class="roadmap-item">
+          <span class="badge">Step 02</span>
+          <h3 class="card-title">Filtri nella schermata Search</h3>
+          <p class="prose-muted">Integrare opzioni di ordinamento e filtraggio diretto (inclusa la popolarità della carta) anche nei risultati di ricerca.</p>
+        </div>
+        <div class="roadmap-item">
+          <span class="badge">Step 03</span>
+          <h3 class="card-title">Dettagli di gioco estesi</h3>
+          <p class="prose-muted">Mostrare effetti completi, costi di mana e statistiche di gioco all’interno della scheda dettaglio della carta.</p>
+        </div>
+        <div class="roadmap-item">
+          <span class="badge">Step 04</span>
+          <h3 class="card-title">Filtri combinati &amp; predittivi</h3>
+          <p class="prose-muted">Introdurre filtri multipli specifici per gioco (es. colore + tipo + ordine alfabetico) e ricerca predittiva istantanea.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* Dati da fonti verificate (stringhe con backtick) */
+    const SURVEY_DATA = [
+      {
+        feature: `Ricerca carte avanzata`,
+        pct: 89.2,
+        flowOrder: 3,
+        decision: `Implementata in Search con filtri per nome, codice ed espansione`
+      },
+      {
+        feature: `Ordinamento per statistiche`,
+        pct: 78.4,
+        flowOrder: 2,
+        decision: `Implementato per rarità, costo, data di uscita e ordine alfabetico`
+      },
+      {
+        feature: `Cartelle personalizzabili`,
+        pct: 73.0,
+        flowOrder: 1,
+        decision: `Implementate in Home per la creazione libera di mazzi e wishlist`
+      },
+      {
+        feature: `Scannerizzazione da fotocamera`,
+        pct: 70.3,
+        flowOrder: 4,
+        decision: `Implementata in Scan come flusso d'ingresso primario per aggiunte rapide`
+      },
+      {
+        feature: `Creazione mazzi regolamentari`,
+        pct: 56.8,
+        flowOrder: 5,
+        decision: `Implementata con verifica delle regole del formato`
+      }
+    ];
+
+    const DEMO_CARDS = [
+      { name: `Pikachu`, game: `Pokémon`, set: `Scarlet & Violet 151`, code: `MEW-025`, price: `€ 4,20`, color: `Lampo` },
+      { name: `Pikachu ex`, game: `Pokémon`, set: `Surging Sparks`, code: `SSP-057`, price: `€ 28,50`, color: `Lampo` },
+      { name: `Abhorrent Oculus`, game: `Magic`, set: `Duskmourn`, code: `DSK-042`, price: `€ 31,00`, color: `Blu` },
+      { name: `Enduring Curiosity`, game: `Magic`, set: `Duskmourn`, code: `DSK-051`, price: `€ 14,90`, color: `Blu` },
+      { name: `Valgavoth, Terror Eater`, game: `Magic`, set: `Duskmourn`, code: `DSK-120`, price: `€ 19,40`, color: `Nero` },
+      { name: `Blue-Eyes White Dragon`, game: `Yu-Gi-Oh!`, set: `LOB-001`, code: `LOB-001`, price: `€ 45,00`, color: `Luce` },
+      { name: `Monkey.D.Luffy`, game: `One Piece`, set: `OP05 Awakening`, code: `OP05-119`, price: `€ 62,00`, color: `Viola` }
+    ];
+
+    let appState = {
+      screen: `home`,
+      selectedGame: `Tutti`,
+      searchQuery: ``,
+      searchSetFilter: `Tutti`,
+      searchSortAZ: true,
+      viewMode: `grid`,
+      scanCaptured: false,
+      scanAdded: false,
+      backupStatus: `Ultimo backup: locale (sincronizzazione pronta)`
+    };
+
+    function createPlaceholderCardSvg(title, code) {
+      return `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 168" aria-hidden="true">
+          <rect x="3" y="3" width="114" height="162" rx="10" fill="var(--surface-container)" stroke="var(--primary)" stroke-width="2"/>
+          <rect x="10" y="10" width="100" height="18" rx="4" fill="var(--background)"/>
+          <text x="15" y="23" fill="var(--on-surface)" font-family="Kdam Thmor Pro, sans-serif" font-size="8.5">${title.slice(0, 16)}</text>
+          <rect x="10" y="34" width="100" height="74" rx="6" fill="var(--surface-container-low)" stroke="var(--outline-variant)" stroke-width="1"/>
+          <circle cx="60" cy="71" r="20" fill="none" stroke="var(--tertiary)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          <polygon points="60,55 72,71 60,87 48,71" fill="none" stroke="var(--primary)" stroke-width="1.6"/>
+          <rect x="10" y="114" width="100" height="32" rx="4" fill="var(--background)"/>
+          <line x1="16" y1="126" x2="98" y2="126" stroke="var(--on-surface-variant)" stroke-width="1.5"/>
+          <line x1="16" y1="136" x2="76" y2="136" stroke="var(--on-surface-variant)" stroke-width="1.5"/>
+          <text x="12" y="158" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="7.5">${code}</text>
+        </svg>
+      `;
+    }
+
+    function filterCompetitors(mode) {
+      const tbody = document.getElementById('competitor-tbody');
+      const btnAll = document.getElementById('comp-btn-all');
+      const btnMulti = document.getElementById('comp-btn-multi');
+      if (!tbody || !btnAll || !btnMulti) return;
+
+      btnAll.classList.toggle('is-active', mode === 'all');
+      btnMulti.classList.toggle('is-active', mode === 'multi');
+
+      const rows = tbody.querySelectorAll('tr');
+      rows.forEach(function (row) {
+        const isMulti = row.getAttribute('data-multi') === 'true';
+        row.style.display = (mode === 'all' || isMulti) ? '' : 'none';
+      });
+    }
+
+    function renderSurvey(sortBy) {
+      const container = document.getElementById('survey-bars-container');
+      const btnPct = document.getElementById('sort-btn-pct');
+      const btnFlow = document.getElementById('sort-btn-flow');
+      if (!container || !btnPct || !btnFlow) return;
+
+      btnPct.classList.toggle('is-active', sortBy === 'pct');
+      btnFlow.classList.toggle('is-active', sortBy === 'flow');
+
+      const sorted = SURVEY_DATA.slice().sort(function (a, b) {
+        return sortBy === 'pct' ? b.pct - a.pct : a.flowOrder - b.flowOrder;
+      });
+
+      container.innerHTML = sorted.map(function (item) {
+        const pctLabel = item.pct.toFixed(1).replace('.', ',') + '%';
+        return `
+          <div class="survey-row">
+            <div class="survey-row-top">
+              <span class="survey-feature-name">${item.feature}</span>
+              <span class="survey-pct">${pctLabel}</span>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-fill" style="width: ${item.pct}%;"></div>
+            </div>
+            <div class="survey-decision">${item.decision}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function switchAppScreen(screen) {
+      appState.screen = screen;
+      const screens = ['home', 'scan', 'search', 'settings'];
+      const labels = {
+        home: `01 / HOME`,
+        scan: `02 / SCAN`,
+        search: `03 / SEARCH`,
+        settings: `04 / SETTINGS`
+      };
+
+      screens.forEach(function (s) {
+        const iaBtn = document.getElementById('ia-btn-' + s);
+        const navBtn = document.getElementById('nav-sim-' + s);
+        if (iaBtn) iaBtn.classList.toggle('is-active', s === screen);
+        if (navBtn) navBtn.classList.toggle('is-active', s === screen);
+      });
+
+      const statusEl = document.getElementById('phone-active-label');
+      if (statusEl) statusEl.textContent = labels[screen] || `01 / HOME`;
+
+      renderPhoneViewport();
+    }
+
+    function setHomeGameFilter(game) {
+      appState.selectedGame = game;
+      renderPhoneViewport();
+    }
+
+    function triggerSimulatedScan() {
+      appState.scanCaptured = true;
+      appState.scanAdded = false;
+      renderPhoneViewport();
+    }
+
+    function addScannedCard() {
+      appState.scanAdded = true;
+      renderPhoneViewport();
+    }
+
+    function updateSearchQuery(val) {
+      appState.searchQuery = val;
+      renderPhoneViewport();
+    }
+
+    function updateSearchSetFilter(val) {
+      appState.searchSetFilter = val;
+      renderPhoneViewport();
+    }
+
+    function setSearchViewMode(mode) {
+      appState.viewMode = mode;
+      renderPhoneViewport();
+    }
+
+    function toggleSearchSortAZ() {
+      appState.searchSortAZ = !appState.searchSortAZ;
+      renderPhoneViewport();
+    }
+
+    function triggerBackupExport(action) {
+      if (action === 'backup') {
+        appState.backupStatus = `Backup cloud completato: libreria sincronizzata`;
+      } else {
+        appState.backupStatus = `Esportazione CSV/Decklist generata correttamente`;
+      }
+      renderPhoneViewport();
+    }
+
+    function renderPhoneViewport() {
+      const vp = document.getElementById('phone-viewport');
+      if (!vp) return;
+
+      if (appState.screen === 'home') {
+        const games = [`Tutti`, `Magic`, `Pokémon`, `Yu-Gi-Oh!`, `One Piece`];
+        const filtered = DEMO_CARDS.filter(function (c) {
+          return appState.selectedGame === `Tutti` || c.game === appState.selectedGame;
+        });
+        vp.innerHTML = `
+          <div>
+            <span class="app-label">Collezioni Multi-Gioco</span>
+            <h4 class="card-title">La tua Libreria</h4>
+          </div>
+          <div class="btn-group">
+            ${games.map(function (g) {
+              const active = appState.selectedGame === g ? 'is-active' : '';
+              return `<button type="button" class="btn btn-secondary ${active}" style="padding: var(--space-xs) var(--space-sm); font-size: 0.85rem;" onclick="setHomeGameFilter('${g}')">${g}</button>`;
+            }).join('')}
+          </div>
+          <div class="mini-grid">
+            <div class="tcg-mini-card">
+              <span class="app-label">Cartella</span>
+              <strong class="ui-font">Deck Competitivi</strong>
+              <span class="prose-muted" style="font-size: 0.8rem;">3 mazzi attivi</span>
+            </div>
+            <div class="tcg-mini-card">
+              <span class="app-label">Cartella</span>
+              <strong class="ui-font">Wishlist Scambi</strong>
+              <span class="prose-muted" style="font-size: 0.8rem;">14 carte</span>
+            </div>
+          </div>
+          <div>
+            <span class="app-label">Scansioni recenti (${filtered.length})</span>
+            <div class="mini-list" style="margin-top: var(--space-xs);">
+              ${filtered.slice(0, 3).map(function (c) {
+                return `
+                  <div class="tcg-mini-list-item">
+                    <div>
+                      <div class="ui-font" style="font-size: 0.9rem;">${c.name}</div>
+                      <div class="prose-muted" style="font-size: 0.78rem;">${c.game} &bull; ${c.set}</div>
+                    </div>
+                    <span class="badge">${c.price}</span>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (appState.screen === 'scan') {
+        vp.innerHTML = `
+          <div>
+            <span class="app-label">Scanner Fotocamera</span>
+            <h4 class="card-title">${appState.scanCaptured ? `Card Info Riconosciuta` : `Inquadra una carta fisica`}</h4>
+          </div>
+          <div class="observation-well" style="display: grid; gap: var(--space-sm); justify-items: center; text-align: center;">
+            <div style="width: 120px;">
+              ${createPlaceholderCardSvg(`Abhorrent Oculus`, `DSK-042`)}
+            </div>
+            ${appState.scanCaptured ? `
+              <div>
+                <div class="ui-font">Abhorrent Oculus</div>
+                <div class="prose-muted" style="font-size: 0.82rem;">Magic: The Gathering &bull; Duskmourn &bull; € 31,00</div>
+              </div>
+              <div class="btn-group" style="width: 100%; justify-content: center;">
+                <button type="button" class="btn btn-primary" style="width: 100%;" onclick="addScannedCard()">
+                  ${appState.scanAdded ? `Aggiunta a Collezione!` : `Aggiungi a Collezione / Cartella`}
+                </button>
+              </div>
+            ` : `
+              <p class="prose-muted" style="font-size: 0.82rem; margin: 0;">Allinea i bordi della carta nel mirino per il riconoscimento automatico.</p>
+              <button type="button" class="btn btn-primary" style="width: 100%;" onclick="triggerSimulatedScan()">Simula Scansione Carta</button>
+            `}
+          </div>
+        `;
+      } else if (appState.screen === 'search') {
+        const query = appState.searchQuery.trim().toLowerCase();
+        let results = DEMO_CARDS.filter(function (c) {
+          const matchText = !query || c.name.toLowerCase().includes(query) || c.code.toLowerCase().includes(query) || c.set.toLowerCase().includes(query);
+          const matchSet = appState.searchSetFilter === `Tutti` || c.set === appState.searchSetFilter;
+          return matchText && matchSet;
+        });
+        if (appState.searchSortAZ) {
+          results.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        }
+
+        vp.innerHTML = `
+          <div class="app-input-group">
+            <label class="app-label" for="sim-search-input">Cerca per nome, codice o espansione</label>
+            <input id="sim-search-input" class="app-input" type="text" value="${appState.searchQuery}" placeholder="Es. Pikachu o DSK-042" oninput="updateSearchQuery(this.value)">
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr auto; gap: var(--space-xs); align-items: end;">
+            <div class="app-input-group">
+              <label class="app-label" for="sim-set-select">Espansione</label>
+              <select id="sim-set-select" class="app-select" onchange="updateSearchSetFilter(this.value)">
+                <option value="Tutti" ${appState.searchSetFilter === `Tutti` ? `selected` : ``}>Tutte le espansioni</option>
+                <option value="Duskmourn" ${appState.searchSetFilter === `Duskmourn` ? `selected` : ``}>Duskmourn (Magic)</option>
+                <option value="Scarlet & Violet 151" ${appState.searchSetFilter === `Scarlet & Violet 151` ? `selected` : ``}>151 (Pokémon)</option>
+                <option value="Surging Sparks" ${appState.searchSetFilter === `Surging Sparks` ? `selected` : ``}>Surging Sparks (Pokémon)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-secondary ${appState.searchSortAZ ? 'is-active' : ''}" onclick="toggleSearchSortAZ()">A-Z</button>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="app-label">${results.length} risultati</span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary ${appState.viewMode === 'grid' ? 'is-active' : ''}" style="padding: var(--space-xs) var(--space-sm); font-size: 0.85rem;" onclick="setSearchViewMode('grid')">Griglia</button>
+              <button type="button" class="btn btn-secondary ${appState.viewMode === 'list' ? 'is-active' : ''}" style="padding: var(--space-xs) var(--space-sm); font-size: 0.85rem;" onclick="setSearchViewMode('list')">Lista</button>
+            </div>
+          </div>
+          <div class="${appState.viewMode === 'grid' ? 'mini-grid' : 'mini-list'}">
+            ${results.length === 0 ? `
+              <div class="observation-well">
+                <p class="prose-muted" style="margin: 0; font-size: 0.85rem;">Nessuna carta trovata. Prova a rimuovere il filtro o cercare "Pikachu".</p>
+              </div>
+            ` : results.map(function (c) {
+              if (appState.viewMode === 'grid') {
+                return `
+                  <div class="tcg-mini-card">
+                    ${createPlaceholderCardSvg(c.name, c.code)}
+                    <div class="ui-font" style="font-size: 0.85rem;">${c.name}</div>
+                    <div class="prose-muted" style="font-size: 0.75rem;">${c.price}</div>
+                  </div>
+                `;
+              }
+              return `
+                <div class="tcg-mini-list-item">
+                  <div>
+                    <div class="ui-font" style="font-size: 0.9rem;">${c.name}</div>
+                    <div class="prose-muted" style="font-size: 0.76rem;">${c.game} &bull; ${c.set} (${c.code})</div>
+                  </div>
+                  <span class="badge">${c.price}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      } else {
+        vp.innerHTML = `
+          <div>
+            <span class="app-label">Impostazioni &amp; Dati</span>
+            <h4 class="card-title">Preferenze Applicazione</h4>
+          </div>
+          <div class="app-input-group">
+            <label class="app-label" for="sim-lang-select">Lingua Interfaccia</label>
+            <select id="sim-lang-select" class="app-select">
+              <option value="it" selected>Italiano</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="app-input-group">
+            <label class="app-label">Vista predefinita catalogo</label>
+            <div class="btn-group">
+              <button type="button" class="btn btn-secondary ${appState.viewMode === 'grid' ? 'is-active' : ''}" onclick="setSearchViewMode('grid')">Griglia</button>
+              <button type="button" class="btn btn-secondary ${appState.viewMode === 'list' ? 'is-active' : ''}" onclick="setSearchViewMode('list')">Lista</button>
+            </div>
+          </div>
+          <div class="observation-well" style="display: grid; gap: var(--space-sm);">
+            <span class="app-label">Backup &amp; Portabilità</span>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary" style="width: 100%;" onclick="triggerBackupExport('backup')">Collega Account &amp; Backup</button>
+              <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="triggerBackupExport('export')">Esporta Collezione (CSV)</button>
+            </div>
+            <p class="prose-muted" style="font-size: 0.8rem; margin: 0;">${appState.backupStatus}</p>
+          </div>
+        `;
+      }
+    }
+
+    function copyHex(hex, label) {
+      const fb = document.getElementById('copy-feedback');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(hex).catch(function () {});
+      }
+      if (fb) {
+        fb.textContent = `Colore "${label}" (${hex}) selezionato e copiato negli appunti.`;
+      }
+    }
+
+    function runTestScenario(taskNum) {
+      [1, 2, 3].forEach(function (n) {
+        const card = document.getElementById('task-card-' + n);
+        if (card) card.classList.toggle('is-highlighted', n === taskNum);
+      });
+
+      if (taskNum === 1) {
+        appState.scanCaptured = true;
+        appState.scanAdded = false;
+        switchAppScreen('scan');
+      } else if (taskNum === 2) {
+        appState.searchQuery = `Pikachu`;
+        appState.searchSetFilter = `Tutti`;
+        appState.viewMode = `list`;
+        switchAppScreen('search');
+      } else if (taskNum === 3) {
+        appState.searchQuery = ``;
+        appState.searchSetFilter = `Duskmourn`;
+        appState.searchSortAZ = true;
+        appState.viewMode = `list`;
+        switchAppScreen('search');
+      }
+
+      const target = document.getElementById('architettura');
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      renderSurvey('pct');
+      switchAppScreen('home');
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.1 });
+
+        reveals.forEach(function (el) {
+          observer.observe(el);
+        });
+      } else {
+        reveals.forEach(function (el) {
+          el.classList.add('is-visible');
+        });
+      }
+    });
+  </script>
+</body>
+</html>

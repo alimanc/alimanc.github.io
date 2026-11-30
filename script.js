@@ -272,7 +272,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const data = await res.json();
 
-            if (plantsText) plantsText.textContent = `Todays featured plant is:`;
             if (plantsTitle) plantsTitle.textContent = data.title;
             if (plantsDesc) plantsDesc.textContent = data.extract;
             if (plantsSubtitle) {
@@ -328,7 +327,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (err) {
             console.error('[Plant of the Day] Failed:', err.message, err.stack);
             console.warn('[Plant of the Day] Check: 1) Hard refresh (Ctrl+Shift+R), 2) Open F12 Console for details');
-            if (plantsText) plantsText.textContent = `Todays featured plant is:`;
             if (plantsTitle) plantsTitle.textContent = 'Acacia pycnantha';
             if (plantsDesc) plantsDesc.textContent = 'A fascinating plant worth exploring on Wikipedia.';
             if (plantsSubtitle) plantsSubtitle.style.display = 'none';

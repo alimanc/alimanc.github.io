@@ -300,7 +300,8 @@ button {
     align-items: center;
     justify-content: center;
     transition: background-color var(--transition-fast);
-    cursor: default;
+    cursor: pointer;
+    text-decoration: none;
 }
 
 .sidebar-post-btn::before {
@@ -672,9 +673,7 @@ button {
     align-items: center;
     gap: 1.5rem;
     margin-top: 0.75rem;
-    margin-bottom: 2rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--color-border);
+    margin-bottom: 1rem;
     font-size: 0.85rem;
     color: var(--color-text-secondary);
 }
@@ -852,6 +851,9 @@ button {
     margin-top: 2rem;
     margin-bottom: 0.75rem;
 }
+.tweet-body > .section-header:first-child {
+    margin-top: 0;
+}
 
 .skill-category {
     display: flex;
@@ -890,8 +892,7 @@ button {
     display: flex;
     flex-direction: column;
     gap: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 2rem;    
 }
 
 .history-timeline::before {
@@ -1070,6 +1071,9 @@ button {
     flex-wrap: wrap;
     gap: 0.5rem;
     margin-top: 1rem;
+}
+.profile-post .cover-post-actions {
+    margin-bottom: 2rem;
 }
 
 .cover-post-actions .sidebar-link-btn {
